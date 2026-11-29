@@ -804,6 +804,19 @@ async function detail(ctx) {
   } catch (e) {if (seq === s.seq) ctx.setData('error',String(e.message));}
   finally {if (seq === s.seq) write(ctx,{loading:false,initialLoading:false});}
 }
+// 只把可见的评论/回复平铺到界面，避免离屏回复参与布局和重复传输嵌套数组。
+function publishComments(ctx,s) {
+  const rows=[];
+  for(const comment of s.comments || []) {
+    const {replies,...row}=comment;
+    rows.push({...row,kind:'comment',key:'comment:'+row.id});
+    if(row.repliesOpen) {
+      for(const reply of replies)rows.push({...reply,kind:'reply',key:'reply:'+row.id+':'+reply.id});
+      rows.push({kind:'replies',key:'replies:'+row.id,id:row.id,repliesEmpty:row.repliesEmpty,repliesMore:row.repliesMore,repliesLoading:row.repliesLoading,repliesError:row.repliesError});
+    }
+  }
+  write(ctx,{comments:rows,productKeys:['loading','product','comments',...rows.map(row=>row.key),'status','error']});
+}
 async function loadComments(ctx,more) {
   const s = market(ctx);
   if (!s || ctx.page !== 'product' || (more && (s.commentsLoading || !s.commentsMore))) return;
@@ -828,7 +841,8 @@ async function loadComments(ctx,more) {
     const paging = data.pagination || {};
     const summary=data.summary || {};
     s.commentsMore=data.commentEnabled!==false && hasNextPage(paging,page,rows.length,10);
-    write(ctx,{comments:s.comments,commentsMore:s.commentsMore,commentStatsReady:!!data.summary,
+    publishComments(ctx,s);
+    write(ctx,{commentsMore:s.commentsMore,commentStatsReady:!!data.summary,
       commentStats:[{label:'评分',value:Number(summary.ratedCount)>0 ? Number(summary.averageRating).toFixed(1)+' / 5' : '—'},
         {label:'已评分',value:display(summary.ratedCount ?? 0)},{label:'收藏',value:display(summary.favoriteCount ?? 0)},
         {label:'评论 / 回复',value:display(summary.visibleCommentCount ?? paging.total ?? 0)+' / '+display(summary.visibleReplyCount ?? 0)}],
@@ -856,7 +870,7 @@ async function loadReplies(ctx,id,more=false) {
   if(!row || row.repliesLoading || more && !row.repliesMore || s.hidden)return;
   const current=()=>market(ctx)===s && s.comments.includes(row);
   const page=more ? row.repliesPage+1 : 1;
-  row.repliesOpen=true;row.repliesLoading=true;row.repliesError='';ctx.setData('comments',s.comments);
+  row.repliesOpen=true;row.repliesLoading=true;row.repliesError='';publishComments(ctx,s);
   try {
     const data=normalizeOrderData(await readPublic('/comments/'+encodeURIComponent(id)+'/replies?page='+page+'&pageSize=10'));
     if(!current())return;
@@ -865,7 +879,7 @@ async function loadReplies(ctx,id,more=false) {
     row.repliesPage=page;row.repliesMore=hasNextPage(data.pagination,page,data.replies.length,10);
     row.repliesEmpty=row.replies.length===0;
   } catch(error) {if(current())row.repliesError=error.message;}
-  finally {if(current()){row.repliesLoading=false;ctx.setData('comments',s.comments);}}
+  finally {if(current()){row.repliesLoading=false;publishComments(ctx,s);}}
 }
 fluxdo.on('commentReplies',(ctx,a)=>loadReplies(ctx,a.id,a.more===true));
 async function loadRestock(ctx){
@@ -879,7 +893,7 @@ async function loadRestock(ctx){
     const data=await buyerRequest(ctx,'/products/'+encodeURIComponent(s.id)+'/restock-subscription');
     if(market(ctx)!==s||s.seq!==revision)return;
     if(data.productId!=null&&String(data.productId)!==s.id)throw Error('补货订阅信息与商品不符');
-    s.restock=data;write(ctx,{restockSubscribed:data.subscribed===true,restockLabel:data.subscribed?'已订阅补货提醒':'补货提醒',restockAvailable:data.canSubscribe!==false||data.subscribed===true});
+    s.restock=data;if(data.subscribed)await restockReminder(ctx);write(ctx,{restockSubscribed:data.subscribed===true,restockLabel:data.subscribed?'已订阅补货提醒':'补货提醒',restockAvailable:data.canSubscribe!==false||data.subscribed===true});
   }catch(error){if(market(ctx)===s&&s.seq===revision)ctx.setData('restockError',error.message);}
   finally{if(market(ctx)===s&&s.seq===revision)ctx.setData('restockLoading',false);}
 }
@@ -890,15 +904,29 @@ fluxdo.on('subscribeRestock',ctx=>buyerAction(ctx,async s=>{
     const data=await buyerRequest(ctx,'/products/'+encodeURIComponent(s.id)+'/restock-subscription','POST');
     if(!data?.subscribed)throw Error('订阅结果待确认，请刷新状态');
     s.restock=data;write(ctx,{restockSubscribed:true,restockLabel:'已订阅补货提醒'});
-    await ctx.api.toast('补货后将收到士多消息');
+    await restockReminder(ctx);await ctx.api.toast('补货订阅已保存');
   }catch(error){await loadRestock(ctx);throw error;}
 }));
+async function restockReminder(ctx) {
+  const s=market(ctx);if(!s || s.reminderDismissed)return;
+  try {
+    const [tasks,status,grants]=await Promise.all([ctx.api.tasks.list(),ctx.api.notifications.status(),ctx.api.permissions.status()]);
+    if(market(ctx)!==s)return;
+    const task=tasks.find(item=>item.id==='messages');
+    const notify=!!grants.notifications && status.authorized;
+    const enabled=!!grants.background && task?.background;
+    write(ctx,{reminderPrompt:!notify || !enabled || status.system!=='allowed',reminderHint:
+      !notify ? '补货订阅已保存，设备通知尚未开启。' : status.system==='denied' ? '系统通知已关闭，补货消息仍会保存在士多。' : !enabled ? '后台检查尚未开启，离开应用后不会自动检查补货消息。' : status.system==='unknown' ? '系统未提供通知状态，请在系统设置中确认 FluxDO 通知已开启。' : ''});
+  }catch(_){if(market(ctx)===s)write(ctx,{reminderPrompt:true,reminderHint:'补货订阅已保存，请在消息提醒中检查通知设置。'});}
+}
+fluxdo.on('restockReminder',ctx=>ctx.api.navigate('reminders'));
+fluxdo.on('restockReminderLater',ctx=>{const s=market(ctx);if(s)s.reminderDismissed=true;ctx.setData('reminderPrompt',false);});
 fluxdo.on('restockRetry',loadRestock);
 fluxdo.on('commentVote',(ctx,a)=>buyerAction(ctx,async s=>{
   const row=s.comments?.find(row=>row.id===a.id);if(!row?.interactive||!['up','down'].includes(a.vote))return;
   const result=await buyerRequest(ctx,'/comments/'+encodeURIComponent(row.id)+'/vote','POST',{voteType:row.viewerVote===a.vote?'':a.vote});
   if(!result||!['','up','down'].includes(result.viewerVote)||!Number.isInteger(result.upvoteCount)||!Number.isInteger(result.downvoteCount))throw Error('投票结果待确认，请刷新评论');
-  Object.assign(row,{...result,upLabel:String(result.upvoteCount),downLabel:String(result.downvoteCount),votedUp:result.viewerVote==='up',votedDown:result.viewerVote==='down'});ctx.setData('comments',s.comments);
+  Object.assign(row,{...result,upLabel:String(result.upvoteCount),downLabel:String(result.downvoteCount),votedUp:result.viewerVote==='up',votedDown:result.viewerVote==='down'});publishComments(ctx,s);
 }));
 fluxdo.on('commentDelete',(ctx,a)=>buyerAction(ctx,async s=>{
   const row=s.comments?.find(row=>row.id===a.id);if(!row?.canDelete)return;
@@ -1163,7 +1191,7 @@ function clearAccountIdentity() {
   publishAccountIdentity({authorized:false,accountName:'',accountAvatar:'',accountMeta:''});
 }
 function publishAccountIdentity(value) {
-  for(const s of views.values())if(['market','account'].includes(s.ctx?.page))write(s.ctx,value);
+  for(const s of views.values())if(s.ctx?.kind==='card' || ['market','account'].includes(s.ctx?.page))write(s.ctx,value);
 }
 async function loadAccountIdentity(ctx,refresh=false) {
   if(identitySigningOut)return null;
@@ -1201,8 +1229,16 @@ function overviewStatistics(authorized,data=null,unread=null) {
   return [{label:'在售商品',value:display(data?.products?.online ?? '—')},
     {label:'今日订单',value:display(data?.orders?.today ?? '—')},{label:'店铺',value:display(data?.stores ?? '—')}];
 }
-async function loadOverview(ctx) {
+function loadOverview(ctx) {
   const s=market(ctx);
+  if(s?.overviewTask && s.overviewIdentity===identityRevision)return s.overviewTask;
+  if(s)s.overviewIdentity=identityRevision;
+  const task=refreshOverview(ctx).finally(()=>{if(s?.overviewTask===task)s.overviewTask=null;});
+  if(s)s.overviewTask=task;
+  return task;
+}
+async function refreshOverview(ctx) {
+  const s=market(ctx);if(s)s.dirty=false;
   write(ctx,{overviewLoading:true,overviewInitialLoading:!s?.overviewLoaded,overviewError:''});
   const revision=s ? s.overviewRevision=(s.overviewRevision || 0)+1 : 0;
   const current=()=>!s || (market(ctx)===s && s.overviewRevision===revision);
@@ -1272,24 +1308,25 @@ fluxdo.on('spending',ctx=>{const state=market(ctx);if(ctx.page!=='account' || !s
 fluxdo.on('spendingRetry',ctx=>{const state=market(ctx);if(ctx.page==='account' && state?.spendingOpen)return loadSpending(ctx,state);});
 fluxdo.on('card.load',ctx=>{views.set(ctx.surface,{ctx,seq:0,visibility:0});syncNotifications();return loadOverview(ctx);});
 fluxdo.on('card.hide',ctx=>{const s=market(ctx);if(s)s.hidden=true;return syncNotifications();});
-fluxdo.on('card.resume',ctx=>{const s=market(ctx);if(s)s.hidden=false;return syncNotifications();});
+fluxdo.on('card.resume',ctx=>{const s=market(ctx);if(s)s.hidden=false;syncNotifications();if(s?.dirty)return loadOverview(ctx);});
 fluxdo.on('card.refresh',loadOverview);
 fluxdo.on('page.open',ctx => {
   const s = {ctx,seq:0,visibility:0,rows:[],cat:'',search:'',sort:'updated_at',direction:'DESC',stock:false,min:'',max:''};
   views.set(ctx.surface,s);
   syncNotifications();
-  write(ctx,{externalBusy:false,externalError:''});
+  write(ctx,{externalBusy:false,externalError:'',loginError:'',loggingIn:false,restockError:'',reminderPrompt:false,reminderHint:''});
   if(ctx.page==='filters') {
     const source=views.get(ctx.params.source); if(!source)return;
     s.source=source; s.cat=source.cat;s.sort=source.sort;s.direction=source.direction;s.min=source.min;s.max=source.max;s.stock=source.stock;s.categories=source.categories;
     s.catName=source.catName;s.sortName=source.sortName;showFilters(ctx,s);write(ctx,{min:s.min,max:s.max,stock:s.stock});return;
   }
+  if(ctx.page==='reminders')return renderReminders(ctx);
   if(ctx.page==='account'){clearPrivateOverview(ctx,s);return loadOverview(ctx);}
   if(ctx.page==='chat')return syncChat(ctx,{initial:true});
   if(ctx.page==='chats')return loadConversations(ctx);
   if(ctx.page==='messages')return loadMessages(ctx,false);
   if (['favorites','coupons','coupon','refund','comment','merchant','reports','report'].includes(ctx.page)) return loadBuyerPage(ctx,false);
-  if (ctx.page === 'product') write(ctx,{comments:[],commentStatsReady:false,commentsError:'',commentsMessage:'',commentsMore:false,commentsLoading:false,commentsInitialLoading:true});
+  if (ctx.page === 'product') write(ctx,{productKeys:['loading','product','comments','status','error'],comments:[],commentStatsReady:false,commentsError:'',commentsMessage:'',commentsMore:false,commentsLoading:false,commentsInitialLoading:true});
   if (ctx.page === 'orders' || ctx.page === 'order') {
     s.orderStatus=ctx.params.status || '';ctx.setData('filterName','全部订单');
     showOrderFilters(ctx);
@@ -1326,6 +1363,8 @@ fluxdo.on('page.resume',(ctx,args) => {
   if(ctx.page==='chats'&&s.chatsDirty){ctx.setData('chatsChanged',false);return loadConversations(ctx);}
   syncNotifications();
   if(ctx.page==='market')loadAccountIdentity(ctx).catch(()=>{});
+  if(ctx.page==='product' && s.restock?.subscribed)restockReminder(ctx);
+  if(ctx.page==='reminders')return renderReminders(ctx);
   if(ctx.page==='messages')syncMessageView(s).catch(()=>{});
   if(s.commentsStale && ctx.page==='product'){s.commentsStale=false;loadComments(ctx,false);}
   if (s.createdNavigation) return openCreatedOrder(ctx,s);
@@ -1337,6 +1376,8 @@ fluxdo.on('market',() => fluxdo.navigate('market'));
 fluxdo.on('product',(ctx,a) => fluxdo.navigate('product',{id:a.id}));
 fluxdo.on('login',async ctx => {
   const s = market(ctx);
+  if(s?.loggingIn)return;
+  if(s)s.loggingIn=true;
   write(ctx,{loggingIn:true,loginError:''});
   try {
     if (!await ldStore.login(ctx.api)) return;
@@ -1357,7 +1398,7 @@ fluxdo.on('login',async ctx => {
     else if(ctx.page==='market')await refreshView(ctx);
     else ctx.setData('authorized',true);
   } catch (error) {ctx.setData('loginError',error.message || '登录未完成，请稍后重试。');}
-  finally {ctx.setData('loggingIn',false);}
+  finally {if(s)s.loggingIn=false;ctx.setData('loggingIn',false);}
 });
 async function requestAccess(client,names) {
   const status=await client.permissions.status();
@@ -1997,7 +2038,7 @@ fluxdo.on('signOut',async ctx=>{
     if(['orders','order'].includes(v.ctx.page))clearOrderData(v.ctx,v);
     if(['chat','chats'].includes(v.ctx.page)){stopChat(v);clearChatData(v.ctx,v);v.rows=[];write(v.ctx,{rows:[],more:false});}
     if(v.ctx.page==='messages'){v.rows=[];v.page=0;v.more=false;v.messagesLoaded=false;v.messagesCheckPending=false;v.messagesChanged=false;write(v.ctx,{rows:[],more:false,unread:false,messagesChanged:false});}
-    if(v.ctx.page==='product'){v.comments=[];v.commentsRevision=(v.commentsRevision || 0)+1;v.commentsPage=0;v.commentsLoading=false;v.commentsLoaded=false;v.commentsMore=false;write(v.ctx,{comments:[],commentsMore:false,commentsLoading:false,commentsInitialLoading:false,commentsMessage:'',commentsError:'',commentStatsReady:false,canComment:false});}
+    if(v.ctx.page==='product'){v.comments=[];v.commentsRevision=(v.commentsRevision || 0)+1;v.commentsPage=0;v.commentsLoading=false;v.commentsLoaded=false;v.commentsMore=false;write(v.ctx,{productKeys:['loading','product','comments','status','error'],comments:[],commentsMore:false,commentsLoading:false,commentsInitialLoading:false,commentsMessage:'',commentsError:'',commentStatsReady:false,canComment:false});}
     write(v.ctx,{accountName:'',accountAvatar:'',accountMeta:'',authorized:false,stats:[]});}
   try {await ctx.api.credentials.remove('account');}
   finally {clearAccountIdentity();identitySigningOut=false;}
@@ -2126,8 +2167,8 @@ async function renderReminders(ctx){
     reminderNote:'约每 15 分钟检查一次。实际执行由系统安排，强制停止应用后不会运行。'});
 }
 fluxdo.on('task.run',(ctx,args)=>args.id==='messages'?messageCheck(ctx.api):undefined);
-fluxdo.on('task.updated',ctx=>ctx.page==='account'&&market(ctx)?.remindersOpen?renderReminders(ctx):undefined);
-fluxdo.on('reminders',async ctx=>{const s=market(ctx);if(!s||ctx.page!=='account')return;s.remindersOpen=!s.remindersOpen;ctx.setData('remindersOpen',s.remindersOpen);if(s.remindersOpen)await renderReminders(ctx);});
+fluxdo.on('task.updated',ctx=>ctx.page==='reminders'?renderReminders(ctx):undefined);
+fluxdo.on('reminders',ctx=>ctx.api.navigate('reminders'));
 fluxdo.on('reminderToggle',async ctx=>{
   try{
     const task=(await ctx.api.tasks.list()).find(item=>item.id==='messages');

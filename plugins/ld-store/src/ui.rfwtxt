@@ -29,7 +29,7 @@ widget Card = Column(mainAxisSize: "min", crossAxisAlignment: "stretch", childre
 ]);
 
 widget MarketActions = Row(mainAxisSize: "min", children: [
-  IconButton(icon: "settings", tooltip: "筛选商品", onPressed: event "filters" {}),
+  IconButton(icon: "tune", tooltip: "筛选商品", onPressed: event "filters" {}),
   IconButton(icon: "person", tooltip: "我的士多", onPressed: event "account" {},
     child: switch data.authorized {true: Avatar(label: data.accountName, url: data.accountAvatar, size: 28), default: Symbol(name: "person")}),
 ]);
@@ -70,14 +70,13 @@ widget Market = GridPage(loadingPlaceholder: GridSkeleton(), layout: "equalHeigh
 
 widget ProductTile = switch args.item.hiddenItem {true: Surface(padding: [0.0], child: Column(crossAxisAlignment: "stretch", children: [TileContent(item: args.item), Button(label: "恢复展示", variant: "text", onPressed: event "restoreProduct" {id: args.item.id})])), default: Surface(padding: [0.0], onTap: event "product" {id: args.item.id}, child: TileContent(item: args.item))};
 widget TileContent = Column(crossAxisAlignment: "stretch", children: [
-  AspectRatio(aspectRatio: 1.4, child: switch args.item.image {"": Center(child: Symbol(name: args.item.typeIcon, size: 32, color: "onSurfaceVariant")), default: Image(url: args.item.image, fit: "cover")}),
+  AspectRatio(aspectRatio: 1.4, child: Surface(padding: [0.0], radius: 0.0, color: "surfaceContainerHighest", child: switch args.item.image {"": Center(child: Symbol(name: args.item.typeIcon, size: 32, color: "onSurfaceVariant")), default: Image(url: args.item.image, fit: "cover")})),
   Padding(padding: [10.0], child: Column(crossAxisAlignment: "stretch", children: [
     switch args.item.listingNote {"": SizedBoxShrink(), default: Label(text: args.item.listingNote, style: "labelSmall", color: "primary")},
     Label(text: args.item.title, style: "titleSmall", maxLines: 2), Gap(size: 6),
-    Amount(value: args.item.value, unit: "LDC", style: "titleMedium"),
+    Amount(value: args.item.value, unit: "LDC", original: args.item.original, style: "titleMedium"),
     switch args.item.discount {"": SizedBoxShrink(), default: Padding(padding: [0.0, 2.0, 0.0, 0.0], child: Wrap(spacing: 8.0, runSpacing: 2.0, children: [
       Label(text: args.item.discount, style: "labelSmall", color: "primary"),
-      Label(text: args.item.originalLabel, style: "labelSmall", color: "onSurfaceVariant"),
     ]))},
     Gap(size: 6), Wrap(spacing: 8.0, runSpacing: 2.0, children: [
       Label(text: args.item.stock, style: "labelSmall", color: "onSurfaceVariant"),
@@ -108,16 +107,17 @@ widget Filters = PageLayout(loading: false, footer: Row(children: [
   Gap(size: 16), Label(text: data.filterError, color: "error"),
 ]);
 
-widget Product = PageLayout(loading: data.loading, onRefresh: event "retry" {},
+widget Product = PageLayout(lazy: true, itemKeys: data.productKeys, loading: data.loading, onRefresh: event "retry" {},
   hasMore: data.commentsMore, loadingMore: data.commentsLoading, loadMoreError: data.commentsError, onLoadMore: event "commentsMore" {},
   footer: switch data.ready {true: Column(mainAxisSize: "min", crossAxisAlignment: "stretch", children: [
-    ExternalFeedback(),
-    switch data.restockAvailable {true: Button(label: data.restockLabel, icon: "notifications", enabled: switch data.restockSubscribed {true: false, default: true}, loading: data.restockLoading, variant: "tonal", onPressed: event "subscribeRestock" {}), default: SizedBoxShrink()},
+    ExternalFeedback(), RestockReminder(),
+    switch data.loginError {"": SizedBoxShrink(), default: Padding(padding: [0.0, 0.0, 0.0, 8.0], child: Label(text: data.loginError, color: "error"))},
+    switch data.restockAvailable {true: switch data.reminderPrompt {true: SizedBoxShrink(), default: Button(label: data.restockLabel, icon: "notifications", enabled: switch data.restockSubscribed {true: false, default: true}, loading: data.restockLoading, variant: "tonal", onPressed: event "subscribeRestock" {})}, default: SizedBoxShrink()},
     switch data.restockError {"": SizedBoxShrink(), default: ListItem(title: data.restockError, trailing: Button(label: "重试", variant: "text", onPressed: event "restockRetry" {}))},
     Row(children: [Expanded(child: Amount(value: data.value, unit: "LDC")), Gap(size: 12),
       Expanded(flex: 2, child: switch data.linkProduct {
         true: Button(fullWidth: true, label: data.buyLabel, icon: "open_in_new", enabled: data.buy, loading: data.externalBusy, onPressed: event "buy" {}),
-        default: Button(fullWidth: true, label: data.buyLabel, enabled: data.buy, onPressed: event "review" {}),
+        default: switch data.authorized {true: Button(fullWidth: true, label: data.buyLabel, enabled: data.buy, onPressed: event "review" {}), default: Button(fullWidth: true, label: switch data.buy {true: "登录后兑换", default: data.buyLabel}, enabled: data.buy, loading: data.loggingIn, onPressed: event "login" {})},
       }),
     ]),
   ]), default: SizedBoxShrink()},
@@ -134,35 +134,42 @@ widget Product = PageLayout(loading: data.loading, onRefresh: event "retry" {},
       Gap(size: 20), Surface(child: Statistics(items: data.metrics)),
       Gap(size: 12), Surface(padding: [0.0], child: ListItem(title: data.sellerName, subtitle: "查看店铺商品",
         leading: Avatar(label: data.sellerName, url: data.sellerAvatar, size: 40), trailing: switch data.sellerProfileAvailable {true: IconButton(icon: "person", tooltip: "卖家主页", onPressed: event "sellerProfile" {}), default: Symbol(name: "chevron_right")}, onTap: event "seller" {})),
-      Gap(size: 12), Label(text: data.listedAt, style: "bodySmall", color: "onSurfaceVariant"), BuyerFeedback(), LoginButton(),
+      Gap(size: 12), Label(text: data.listedAt, style: "bodySmall", color: "onSurfaceVariant"), BuyerFeedback(),
       ...for rule in data.rules: Padding(padding: [0.0, 4.0, 0.0, 4.0], child: Row(crossAxisAlignment: "start", children: [Symbol(name: "info", size: 18.0, color: "onSurfaceVariant"), Gap(size: 8), Expanded(child: Label(text: rule, color: "onSurfaceVariant"))])),
       Gap(size: 24), SectionTitle(title: "商品说明"), Gap(size: 12), Markdown(text: data.description, onLink: event "contentLink" {}),
-      Gap(size: 28), ProductComments(),
+      Gap(size: 28),
     ]), default: SizedBoxShrink()},
+    switch data.ready {true: ProductCommentsHeader(), default: SizedBoxShrink()},
+    ...for row in data.comments: switch row.kind {
+      "reply": Padding(padding: [20.0, 12.0, 0.0, 16.0], child: CommentBody(item: row)),
+      "replies": CommentRepliesStatus(item: row),
+      default: ProductComment(item: row),
+    },
+    switch data.ready {true: CommentsStatus(), default: SizedBoxShrink()},
     switch data.error {"": SizedBoxShrink(), default: EmptyState(icon: "error", title: data.error, action: ActionBar(actions: [Button(label: "重试", onPressed: event "retry" {}), Button(label: "在网页中查看商品", variant: "text", onPressed: event "webProduct" {})]))},
   ],
 );
 
-widget ProductComments = Column(crossAxisAlignment: "stretch", children: [
+widget ProductCommentsHeader = Column(crossAxisAlignment: "stretch", children: [
   Wrap(spacing: 16.0, runSpacing: 8.0, crossAxisAlignment: "center", children: [
     SectionTitle(title: "商品评论"),
     switch data.canComment {true: Button(label: "写评论", icon: "edit", variant: "text", onPressed: event "comment" {}), default: SizedBoxShrink()},
   ]), Gap(size: 16),
   switch data.commentStatsReady {true: Padding(padding: [0.0, 0.0, 0.0, 16.0], child: Surface(child: Statistics(items: data.commentStats))), default: SizedBoxShrink()},
-  ...for comment in data.comments: Padding(padding: [0.0, 4.0, 0.0, 20.0], child: Column(crossAxisAlignment: "stretch", children: [
-    CommentBody(item: comment),
-    Wrap(spacing: 4.0, runSpacing: 8.0, children: [
-      switch comment.interactive {true: Wrap(spacing: 2.0, runSpacing: 8.0, crossAxisAlignment: "center", children: [IconButton(icon: "thumb_up", tooltip: "赞同", selected: comment.votedUp, enabled: switch data.buyerBusy {true: false, default: true}, onPressed: event "commentVote" {id: comment.id, vote: "up"}), Label(text: comment.upLabel), IconButton(icon: "thumb_down", tooltip: "不赞同", selected: comment.votedDown, enabled: switch data.buyerBusy {true: false, default: true}, onPressed: event "commentVote" {id: comment.id, vote: "down"}), Label(text: comment.downLabel), Button(label: "回复", variant: "text", onPressed: event "reply" {id: comment.id}), IconButton(icon: "flag", tooltip: "举报评论", onPressed: event "reportComment" {id: comment.id})]), default: SizedBoxShrink()},
-      switch comment.canDelete {true: IconButton(icon: "delete", tooltip: "删除评论", onPressed: event "commentDelete" {id: comment.id}), default: SizedBoxShrink()},
-    ]),
-    switch comment.repliesOpen {true: Padding(padding: [20.0, 12.0, 0.0, 0.0], child: Column(crossAxisAlignment: "stretch", children: [
-      ...for reply in comment.replies: Padding(padding: [0.0, 0.0, 0.0, 16.0], child: CommentBody(item: reply)),
-      switch comment.repliesEmpty {true: Padding(padding: [0.0, 8.0, 0.0, 8.0], child: Label(text: "暂无可见回复", style: "bodySmall", color: "onSurfaceVariant")), default: SizedBoxShrink()},
-      switch comment.repliesError {"": switch comment.repliesMore {true: Button(label: "更多回复", variant: "text", loading: comment.repliesLoading, onPressed: event "commentReplies" {id: comment.id, more: true}), default: switch comment.repliesLoading {true: TextSkeleton(), default: SizedBoxShrink()}}, default: Column(crossAxisAlignment: "stretch", children: [Label(text: comment.repliesError, color: "error"), Gap(size: 8), Button(label: "重试", variant: "text", onPressed: event "commentReplies" {id: comment.id, more: comment.repliesMore})])},
-    ])), default: switch comment.replyLabel {"": SizedBoxShrink(), default: Padding(padding: [0.0, 8.0, 0.0, 0.0], child: Button(label: comment.replyLabel, variant: "text", onPressed: event "commentReplies" {id: comment.id}))}},
-  ])),
-  CommentsStatus(),
 ]);
+widget ProductComment = Padding(padding: [0.0, 4.0, 0.0, 20.0], child: Column(crossAxisAlignment: "stretch", children: [
+    CommentBody(item: args.item),
+    Wrap(spacing: 4.0, runSpacing: 8.0, children: [
+      switch args.item.interactive {true: Wrap(spacing: 2.0, runSpacing: 8.0, crossAxisAlignment: "center", children: [IconButton(icon: "thumb_up", tooltip: "赞同", selected: args.item.votedUp, enabled: switch data.buyerBusy {true: false, default: true}, onPressed: event "commentVote" {id: args.item.id, vote: "up"}), Label(text: args.item.upLabel), IconButton(icon: "thumb_down", tooltip: "不赞同", selected: args.item.votedDown, enabled: switch data.buyerBusy {true: false, default: true}, onPressed: event "commentVote" {id: args.item.id, vote: "down"}), Label(text: args.item.downLabel), Button(label: "回复", variant: "text", onPressed: event "reply" {id: args.item.id}), IconButton(icon: "flag", tooltip: "举报评论", onPressed: event "reportComment" {id: args.item.id})]), default: SizedBoxShrink()},
+      switch args.item.canDelete {true: IconButton(icon: "delete", tooltip: "删除评论", onPressed: event "commentDelete" {id: args.item.id}), default: SizedBoxShrink()},
+    ]),
+
+    switch args.item.repliesOpen {true: SizedBoxShrink(), default: switch args.item.replyLabel {"": SizedBoxShrink(), default: Padding(padding: [0.0, 8.0, 0.0, 0.0], child: Button(label: args.item.replyLabel, variant: "text", onPressed: event "commentReplies" {id: args.item.id}))}},
+]));
+widget CommentRepliesStatus = Padding(padding: [20.0, 0.0, 0.0, 20.0], child: Column(crossAxisAlignment: "stretch", children: [
+  switch args.item.repliesEmpty {true: Padding(padding: [0.0, 8.0, 0.0, 8.0], child: Label(text: "暂无可见回复", style: "bodySmall", color: "onSurfaceVariant")), default: SizedBoxShrink()},
+  switch args.item.repliesError {"": switch args.item.repliesMore {true: Button(label: "更多回复", variant: "text", loading: args.item.repliesLoading, onPressed: event "commentReplies" {id: args.item.id, more: true}), default: switch args.item.repliesLoading {true: TextSkeleton(), default: SizedBoxShrink()}}, default: Column(crossAxisAlignment: "stretch", children: [Label(text: args.item.repliesError, color: "error"), Gap(size: 8), Button(label: "重试", variant: "text", onPressed: event "commentReplies" {id: args.item.id, more: args.item.repliesMore})])},
+]));
 widget CommentsSkeleton = Skeleton(child: Column(crossAxisAlignment: "stretch", children: [
   Row(children: [SkeletonBox(width: 32, height: 32, radius: 16), Gap(size: 12), SkeletonBox(width: 112, height: 16)]),
   Gap(size: 16), SkeletonBox(height: 16), Gap(size: 8),
@@ -260,7 +267,7 @@ widget BuyerOrder = PageLayout(loading: data.loading, onRefresh: event "ordersRe
     Label(text: data.state, style: "headlineSmall", bold: true, color: "primary"), Gap(size: 8),
     Label(text: data.statusNote, color: "onSurfaceVariant"), Gap(size: 24),
     Surface(child: Column(crossAxisAlignment: "stretch", children: [
-      ProductSummary(image: data.orderImage, loading: data.orderImageLoading, title: data.orderTitle, subtitle: data.quantity), Gap(size: 20),
+      ProductSummary(image: data.orderImage, loading: data.orderImageLoading, title: data.orderTitle, subtitle: ""), Gap(size: 20),
       ...for row in data.fields: Padding(padding: [0.0, 5.0, 0.0, 5.0], child: DetailRow(label: row.label, value: row.value)),
     ])),
     switch data.hasDelivery {true: Padding(padding: [0.0, 20.0, 0.0, 0.0], child: Surface(child: Column(crossAxisAlignment: "stretch", children: [
@@ -270,15 +277,15 @@ widget BuyerOrder = PageLayout(loading: data.loading, onRefresh: event "ordersRe
     switch data.usage {"": SizedBoxShrink(), default: Padding(padding: [0.0, 20.0, 0.0, 0.0], child: Column(crossAxisAlignment: "stretch", children: [SectionTitle(title: "使用说明"), Gap(size: 12), Markdown(text: data.usage, onLink: event "contentLink" {})]))},
     Gap(size: 24), SectionTitle(title: "订单信息"), Gap(size: 12),
     Surface(child: Column(crossAxisAlignment: "stretch", children: [
-      DetailRow(label: "交付方式", value: data.delivery), Gap(size: 12), Label(text: "订单号", style: "labelMedium", color: "onSurfaceVariant"),
-      Row(children: [Expanded(child: SelectableLabel(text: data.orderNo)), CopyButton(text: data.orderNo)]),
+      DetailRow(label: "交付方式", value: data.delivery), Gap(size: 12),
+      Row(crossAxisAlignment: "center", children: [Expanded(child: Label(text: "订单号", color: "onSurfaceVariant")), Gap(size: 16), Expanded(flex: 2, child: Row(crossAxisAlignment: "center", children: [Expanded(child: Align(alignment: {x: 1.0, y: 0.0}, child: SelectableLabel(text: data.orderNo))), CopyButton(text: data.orderNo, iconOnly: true)]))]),
       switch data.tradeNo {"": SizedBoxShrink(), default: Column(crossAxisAlignment: "stretch", children: [Label(text: "Credit 交易号", style: "labelMedium", color: "onSurfaceVariant"), SelectableLabel(text: data.tradeNo), Gap(size: 12)])},
       ...for row in data.times: Padding(padding: [0.0, 5.0, 0.0, 5.0], child: DetailRow(label: row.label, value: row.value)),
     ])),
     Gap(size: 24), SectionTitle(title: "订单动态"), Gap(size: 12),
     ...for entry in data.orderEvents: TimelineEntry(entry: entry),
     Label(text: data.paymentNote, color: "error"),
-    switch data.canCheck {true: Button(label: "检查支付状态", loading: data.paymentBusy, icon: "sync", variant: "tonal", onPressed: event "checkPayment" {}), default: SizedBoxShrink()},
+    switch data.canCheck {true: Button(label: "检查支付状态", loading: data.paymentBusy, icon: "sync", variant: "text", onPressed: event "checkPayment" {}), default: SizedBoxShrink()},
   ]), default: SizedBoxShrink()}, OrderFeedback(),
 ]);
 widget TimelineEntry = Padding(padding: [0.0, 0.0, 0.0, 16.0], child: Row(crossAxisAlignment: "start", children: [
@@ -315,7 +322,6 @@ widget Account = ListPage(loading: data.overviewLoading, onRefresh: event "overv
     ListItem(title: "我的优惠券", subtitle: data.couponHint, leading: Symbol(name: "gift"), trailing: Symbol(name: "chevron_right"), onTap: event "coupons" {}),
     ListItem(title: "我的举报", leading: Symbol(name: "flag"), trailing: Symbol(name: "chevron_right"), onTap: event "reports" {}),
     switch data.authorized {true: ListItem(title: "消息提醒", leading: Symbol(name: "notifications"), trailing: Symbol(name: "chevron_right"), onTap: event "reminders" {}), default: SizedBoxShrink()},
-    switch data.remindersOpen {true: Padding(padding: [16.0], child: Reminders()), default: SizedBoxShrink()},
     ListItem(title: "求购洽谈", leading: Symbol(name: "mail"), trailing: Symbol(name: "chevron_right"), onTap: event "chats" {}),
     ListItem(title: "士多消息", leading: Symbol(name: "mail"), trailing: Symbol(name: "chevron_right"), onTap: event "messages" {}),
     switch data.authorized {true: ListItem(title: "消费记录", subtitle: data.spendingSummary, leading: Symbol(name: "payments"), trailing: Label(text: switch data.spendingOpen {true: "收起", default: "展开"}, style: "labelMedium", color: "primary"), onTap: event "spending" {}), default: SizedBoxShrink()},
@@ -459,7 +465,7 @@ widget ChatSkeleton = Skeleton(child: Column(crossAxisAlignment: "stretch", chil
   Align(alignment: {x: -1.0, y: 0.0}, child: SkeletonBox(width: 220, height: 72, radius: 16)), Gap(size: 16),
   Align(alignment: {x: 1.0, y: 0.0}, child: SkeletonBox(width: 160, height: 56, radius: 16)),
 ]));
-widget Chat = TimelinePage(identity: data.chatIdentity, itemKeys: data.chatKeys,
+widget Chat = TimelinePage(shortContentAlignment: "start", identity: data.chatIdentity, itemKeys: data.chatKeys,
   loading: data.loading, loadingPlaceholder: ChatSkeleton(), emptyTitle: "还没有消息", error: data.chatError,
   onRetry: event "chatRefresh" {}, hasMore: data.chatMore, loadingMore: data.loadingMore,
   moreLabel: "加载更早消息", onLoadMore: event "chatOlder" {}, endRevision: data.chatEndRevision,
@@ -482,3 +488,7 @@ widget Chat = TimelinePage(identity: data.chatIdentity, itemKeys: data.chatKeys,
           ]))))))
   ]
 );
+
+widget RestockReminder = switch data.reminderPrompt {true: Padding(padding: [0.0, 0.0, 0.0, 12.0], child: Column(crossAxisAlignment: "stretch", children: [Label(text: data.reminderHint, style: "bodySmall", color: "onSurfaceVariant"), Gap(size: 8), ActionBar(actions: [Button(label: "暂不开启", variant: "text", onPressed: event "restockReminderLater" {}), Button(label: "设置提醒", variant: "tonal", onPressed: event "restockReminder" {})])])), default: SizedBoxShrink()};
+
+widget ReminderPage = PageLayout(children: [Reminders()]);

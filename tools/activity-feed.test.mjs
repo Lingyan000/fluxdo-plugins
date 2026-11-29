@@ -138,3 +138,19 @@ if(process.env.ACTIVITY_UI_FIXTURES){
   }
   writeFileSync(process.env.ACTIVITY_UI_FIXTURES,JSON.stringify(fixtures,null,2)+'\n');
 }
+test('订阅保存后引导独立开启通知与后台，不自动申请；暂不开启不删除订阅',async()=>{
+  for(const system of ['denied','unknown','allowed']){
+    const t=setup({data:users(1),permissions:{notifications:false},system});
+    let requests=0;t.api.notifications.requestPermission=async()=>{requests++;return false;};
+    const page=await t.page();assert.equal(page.data.reminderPrompt,true);assert.match(page.data.reminderHint,/尚未开启/);assert.equal(requests,0);
+    await t.fire(page,'reminderLater');assert.equal(page.data.reminderPrompt,false);assert.equal(t.state.users.length,1);
+    await t.page('settings');assert.equal(requests,0);
+  }
+  const t=setup({data:users(1),scheduled:[{id:'refresh',background:true}],permissions:{background:true}});
+  const page=await t.page();assert.equal(page.data.reminderPrompt,false);
+});
+test('通知获准但无后台任务仍有明确引导，拒绝通知不改变订阅',async()=>{
+  const t=setup({data:users(1)}),page=await t.page();assert.match(page.data.reminderHint,/后台刷新尚未开启/);
+  t.api.notifications.isAllowed=async()=>false;t.api.notifications.requestPermission=async()=>false;
+  await t.fire(page,'notify');assert.equal(t.state.users.length,1);assert.ok(page.data.error);assert.equal(page.data.reminderPrompt,true);
+});

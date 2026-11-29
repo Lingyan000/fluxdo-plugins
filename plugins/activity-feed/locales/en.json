@@ -94,5 +94,10 @@
   "{0}，首次更新未完成。{1}": "{0}. The initial update did not finish. {1}",
   "订阅": "Following",
   "按名单聚合论坛动态，保留最近记录并提醒未读。": "Follow selected members, keep recent activity and see unread updates.",
-  "更新订阅动态": "Update activity feed"
+  "更新订阅动态": "Update activity feed",
+  "订阅已保存，新动态通知尚未开启。": "Subscription saved. Notifications for new activity are off.",
+  "系统通知已关闭，订阅仍会保留。": "System notifications are off. Your subscriptions are saved.",
+  "通知已开启，后台刷新尚未开启。离开应用后不会自动检查新动态。": "Notifications are on, but background refresh is off. New activity will not be checked while you are away.",
+  "暂不开启": "Not now",
+  "设置提醒": "Set up reminders"
 }

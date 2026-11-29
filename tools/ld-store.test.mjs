@@ -763,8 +763,8 @@ test('评论使用嵌套作者资料、购买标识、评分摘要及毫秒时�
   assert.equal(row.author,'买家');assert.equal(row.handle,'@buyer');assert.equal(row.avatar,'https://cdn.example/buyer.png');assert.equal(row.badge,'已购');assert.equal(row.rating,'4 / 5');assert.equal(row.time,new Date(1794155801631).toISOString());
   assert.equal(product.data.commentStats[0].value,'4.0 / 5');assert.equal(product.data.commentStats[2].value,'4');assert.equal(shop.calls.some(request=>request.url.pathname.endsWith('/replies')),false);
   await shop.fire(product,'commentReplies',{id:row.id});row=product.data.comments[0];assert.equal(row.repliesMore,true);
-  assert.match(decodeURIComponent(row.replies[0].avatar),/\/128\/1.png/);assert.equal(row.replies[0].time,new Date(1794155801000).toISOString());
-  await shop.fire(product,'commentReplies',{id:row.id,more:true});row=product.data.comments[0];assert.equal(row.replies[1].badge,'卖家');assert.equal(row.replies.length,2);assert.equal(row.repliesMore,false);
+  assert.match(decodeURIComponent(product.data.comments.filter(r=>r.kind==='reply')[0].avatar),/\/128\/1.png/);assert.equal(product.data.comments.filter(r=>r.kind==='reply')[0].time,new Date(1794155801000).toISOString());
+  await shop.fire(product,'commentReplies',{id:row.id,more:true});row=product.data.comments[0];assert.equal(product.data.comments.filter(r=>r.kind==='reply')[1].badge,'卖家');assert.equal(product.data.comments.filter(r=>r.kind==='reply').length,2);assert.equal(row.repliesMore,false);
 });
 test('优惠券数量保留零，过期与已用但无订单的券不能跳到商品',async()=>{
   const shop=setup({respond:request=>request.url.pathname.includes('/my-coupons') ? {items:[{claim_id:1,claim_status:'used',actual_discount_amount:0,campaign}],pagination:{totalPages:1}} : {...campaign,remaining_quantity:0,total_quantity:30,state:'expired',claimed:true,claim:{status:'available'}}});
@@ -859,4 +859,38 @@ test('宿主收回证据句柄后停止上传操作，失效句柄不再次提�
   t.api.files={pick:async()=>({handle:'a',name:'proof.png',mimeType:'image/png'}),upload:async()=>{uploads++;},release:async()=>{}};
   const p=await t.page('report',{type:'product',id:'1'});await t.fire(p,'evidencePick');await t.fire(p,'files.invalidated');
   assert.equal(p.data.attachmentReady,false);await t.fire(p,'evidenceUpload');assert.equal(uploads,0);
+});
+
+test('商品主入口登录防连点，完成只刷新资格而不建单或支付',async()=>{
+ let release;let entered=0;
+ const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?
+  {state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'}:
+  r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42}}:
+  r.url.pathname.endsWith('/products/p1')?{product:{id:'p1',name:'商品',price:10,stock:4,purchaseTrustLevel:1}}:{}});
+ const p=await t.page('product',{id:'p1'});
+ t.api.connect.authorize=async()=>{entered++;await new Promise(resolve=>release=resolve);return 'https://ldcstore.com/auth/callback#ldsp_oauth='+Buffer.from(JSON.stringify({s:'s',exp:1,c:'x'.repeat(43)})).toString('base64url');};
+ t.api.credentials.capture=async()=>{t.setAuthorized(true);return {claims:restoredClaims};};
+ const first=t.fire(p,'login');await flush();const second=t.fire(p,'login');await flush();
+ assert.equal(entered,1);release();await Promise.all([first,second]);assert.equal(p.data.authorized,true);assert.equal(p.data.loggingIn,false);
+ assert.ok(!t.calls.some(r=>r.url.pathname.includes('/orders')&&r.method==='POST'));assert.equal(t.nav.length,0);
+});
+
+test('商品初始底栏错误字段明确为空，补货成功不自动授权且引导可关闭',async()=>{
+  const t=setup({respond:r=>r.url.pathname.endsWith('/restock-subscription')?{subscribed:r.method==='POST',canSubscribe:true}:r.url.pathname.endsWith('/comments')?{comments:[]}:{product:{id:'p1',productType:'cdk',stock:0}}});
+  let prompts=0;t.api.tasks={list:async()=>[]};t.api.notifications={status:async()=>({authorized:false,system:'denied'}),requestPermission:async()=>{prompts++;return false;}};
+  const p=await t.page('product',{id:'p1'});await flush();assert.equal(p.data.loginError,'');assert.equal(p.data.restockError,'');
+  await t.fire(p,'subscribeRestock');assert.equal(p.data.restockSubscribed,true);assert.equal(p.data.reminderPrompt,true);assert.equal(prompts,0);
+  await t.fire(p,'restockReminder');assert.equal(t.nav.at(-1).page,'reminders');
+  await t.fire(p,'restockReminderLater');assert.equal(p.data.reminderPrompt,false);assert.equal(p.data.restockSubscribed,true);
+});
+test('登录成功同步隐藏卡片身份，返回只取一次统计，普通恢复保留已有内容',async()=>{
+  const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?{state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'}:r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42}}:{products:[],categories:[],pagination:{}}});
+  const data={},ctx={surface:'card',kind:'card',page:null,params:{},api:t.api,setData:(k,v)=>data[k]=v};
+  await t.handlers.get('card.load')(ctx);await t.handlers.get('card.hide')(ctx);
+  t.api.connect.authorize=async()=> 'https://ldcstore.com/auth/callback#ldsp_oauth='+Buffer.from(JSON.stringify({s:'s',exp:1,c:'x'.repeat(43)})).toString('base64url');
+  t.api.credentials.capture=async()=>{t.setAuthorized(true);return {claims:{...restoredClaims,exp:Math.floor(Date.now()/1000)+3600}};};
+  const page=await t.page('account');await t.fire(page,'login');assert.equal(data.authorized,true);
+  await Promise.all([t.handlers.get('card.resume')(ctx),t.handlers.get('card.refresh')(ctx)]);
+  assert.equal(data.stats[0].label,'待付款');const count=t.calls.length;
+  await t.handlers.get('card.hide')(ctx);await t.handlers.get('card.resume')(ctx);assert.equal(t.calls.length,count);
 });

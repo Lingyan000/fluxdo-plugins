@@ -3,7 +3,7 @@
   "apiVersion": 2,
   "id": "community.fluxdo.ldstore",
   "name": "LD士多",
-  "version": "2.9.3",
+  "version": "1.0.0",
   "author": "FluxDO 社区",
   "description": "浏览与搜索商品，原生登录、确认订单、使用 LDC 支付并查看交付内容。",
   "homepage": "https://ldcstore.com/",
@@ -241,6 +241,15 @@
         "actions": "ChatActions",
         "title": "LocalizedTitle"
       }
+    },
+    {
+      "id": "reminders",
+      "title": "消息提醒",
+      "widget": "ReminderPage",
+      "scroll": false,
+      "appBar": {
+        "title": "LocalizedTitle"
+      }
     }
   ],
   "links": [
@@ -281,7 +290,9 @@
     "storageScopes",
     "extendedPages",
     "timelinePages",
-    "inputOptions"
+    "inputOptions",
+    "timelineAlignment",
+    "lazyPageLayout"
   ],
   "tasks": [
     {
@@ -312,6 +323,7 @@
       "pages.report.title": "Report progress",
       "pages.chats.title": "Conversations",
       "pages.chat.title": "Conversations",
+      "pages.reminders.title": "Message alerts",
       "tasks.messages.title": "Check store messages"
     },
     "zh_TW": {
@@ -336,6 +348,7 @@
       "pages.report.title": "舉報進度",
       "pages.chats.title": "求購洽談",
       "pages.chat.title": "求購洽談",
+      "pages.reminders.title": "訊息提醒",
       "tasks.messages.title": "檢查士多新訊息"
     },
     "zh_HK": {
@@ -360,6 +373,7 @@
       "pages.report.title": "舉報進度",
       "pages.chats.title": "求購洽談",
       "pages.chat.title": "求購洽談",
+      "pages.reminders.title": "消息提醒",
       "tasks.messages.title": "檢查士多新消息"
     }
   },
