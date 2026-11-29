@@ -12,6 +12,7 @@
   // 每次注册分配序号；移除后重新添加也不能接收旧请求的结果。
   function add(s, name, avatar = '') {
     if (!valid(name) || s.users.some(u=>identity(u.name)===identity(name)) || s.users.length>=maxUsers) return false;
+    s.remindersDismissed=false;
     s.users.push({name, avatar: String(avatar || '').slice(0,512), id:++s.serial}); return true;
   }
   async function edit(api, apply) {
@@ -220,7 +221,7 @@
   }
   const local = ctx => {if (!views.has(ctx.surface)) views.set(ctx.surface,{who:'',kind:'',take:40,input:'',busy:false}); return views.get(ctx.surface);};
   async function render(ctx) {
-    const v=local(ctx), seq=v.seq=(v.seq||0)+1;
+    const v=local(ctx);v.ctx=ctx;const seq=v.seq=(v.seq||0)+1;
     const grants=await ctx.api.permissions.status();
     let s, scheduled, notify=false, notification={authorized:false,system:'unknown',canOpenSettings:false};
     try {
@@ -247,7 +248,9 @@
     const existing=new Set(s.users.map(u=>identity(u.name)));
     const choices=(v.candidates||[]).filter(u=>identity(u.username).includes(identity(v.query||''))).map(u=>({...u,
       chosen:v.chosen?.has(identity(u.username))||false, added:existing.has(identity(u.username))}));
-    const model={stats:[{label:"订阅用户",value:String(s.users.length)},{label:"未读动态",value:String(totalUnread)}],users:s.users, hasUsers:!!s.users.length, filtered:!!(v.who||v.kind||v.unreadOnly),
+    const reminderNeeded=!notify || notification.system==='denied' || notification.system==='unknown' || !scheduled?.background || !grants.background;
+    const reminderHint=!notify ? '订阅已保存，新动态通知尚未开启。' : notification.system==='denied' ? '系统通知已关闭，订阅仍会保留。' : !scheduled?.background || !grants.background ? '通知已开启，后台刷新尚未开启。离开应用后不会自动检查新动态。' : notification.system==='unknown' ? '系统未提供通知状态，请在系统设置中确认 FluxDO 通知已开启。' : '';
+    const model={reminderPrompt:!!s.users.length && !s.remindersDismissed && reminderNeeded,reminderHint,stats:[{label:"订阅用户",value:String(s.users.length)},{label:"未读动态",value:String(totalUnread)}],users:s.users, hasUsers:!!s.users.length, filtered:!!(v.who||v.kind||v.unreadOnly),
       title:`${s.users.length} 位订阅 · ${totalUnread} 条未读`, input:v.input, bulk:v.bulk||'', manual:v.busy, submitting:!!v.submitting,
       empty:!s.users.length?'还没有订阅':v.unreadOnly?'没有未读动态':v.kind?'没有这类动态':'暂无动态', error:v.error||'',
       people, unreadOnly:!!v.unreadOnly, hasUnread:totalUnread>0, needsActivity:!!s.users.length&&!grants.forumActivity,
@@ -274,7 +277,7 @@
     try { await submit(ctx, args, view); }
     finally { view.submitting = false; }
   });
-  for(const event of ['page.resume','card.load','card.refresh','task.updated']) fluxdo.on(event,ctx=>{local(ctx).hidden=false;return render(ctx);});
+  for(const event of ['page.resume','card.resume','card.load','card.refresh','task.updated']) fluxdo.on(event,ctx=>{local(ctx).hidden=false;return render(ctx);});
   on('page.open',async(ctx,_,v)=>{if(ctx.page==='following')await loadFollowing(ctx,v);});
   fluxdo.on('surface.close',ctx=>{views.get(ctx.surface)?.followingPager?.dispose();views.delete(ctx.surface);});
   fluxdo.on('task.run',(ctx,args)=>args.id==='refresh'?refresh(ctx.api,null,{background:!!args.background}):undefined);
@@ -390,6 +393,7 @@
     if(!await access(ctx,background?['forumActivity','background']:['forumActivity']))return;
     await ctx.api.tasks.schedule({id:'refresh',intervalSeconds:a.pace||task?.intervalSeconds||30,background});
   });
+  on('reminderLater',async ctx=>{await edit(ctx.api,s=>{s.remindersDismissed=true;});});
   on('notificationSettings',ctx=>ctx.api.notifications.openSettings());
   on('notify',async ctx=>{
     if(await ctx.api.notifications.isAllowed()) await ctx.api.notifications.revoke();

@@ -537,5 +537,13 @@
   "搜索会话": "Search conversations",
   "还没有消息": "No messages yet",
   "消息过长，请缩短后发送": "This message is too long. Shorten it before sending.",
-  "登录后兑换": "Sign in to redeem"
+  "登录后兑换": "Sign in to redeem",
+  "暂不开启": "Not now",
+  "设置提醒": "Set up reminders",
+  "补货订阅已保存，设备通知尚未开启。": "Restock subscription saved. Device notifications are off.",
+  "系统通知已关闭，补货消息仍会保存在士多。": "System notifications are off. Restock messages will still be saved in the store.",
+  "后台检查尚未开启，离开应用后不会自动检查补货消息。": "Background checks are off. Restock messages will not be checked while you are away.",
+  "补货订阅已保存，请在消息提醒中检查通知设置。": "Restock subscription saved. Check notification settings in Message reminders.",
+  "补货订阅已保存": "Restock subscription saved",
+  "系统未提供通知状态，请在系统设置中确认 FluxDO 通知已开启。": "The system does not report notification status. Check that FluxDO notifications are enabled in system settings."
 }

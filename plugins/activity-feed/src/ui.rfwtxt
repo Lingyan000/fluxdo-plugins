@@ -18,7 +18,7 @@ widget Feed = AdaptivePane(
         switch data.hasUnread {true: IconButton(icon: "check_circle", tooltip: "全部标为已读", onPressed: event "read" {}), default: SizedBoxShrink()}
       ]), default: SizedBoxShrink()},
       switch data.needsActivity {true: ListItem(title: "动态读取权限未开启", subtitle: "仍可查看已保存的动态", trailing: Button(label: "允许更新", variant: "tonal", onPressed: event "refresh" {})), default: SizedBoxShrink()},
-      Notice()
+      ReminderPrompt(), Notice()
     ]),
     items: [...for r in data.items: ContentRow(emphasized: r.unread, title: r.title, summary: r.summary, meta: r.meta, leading: GestureDetector(child: Avatar(label: r.name, url: r.avatar), onTap: event "profile" {name: r.name}), detail: RelativeTime(value: r.time), onTap: event "topic" {topic: r.topic, post: r.post, owner: r.owner, id: r.id})]
   )
@@ -54,3 +54,7 @@ widget Following = ListPage(search: SearchInput(hint: "筛选已加载的关注"
   true: ListItem(title: u.username, subtitle: "已订阅", leading: Avatar(label: u.username, url: u.avatarUrl), trailing: Symbol(name: "check_circle")),
   default: ListItem(title: u.username, leading: Avatar(label: u.username, url: u.avatarUrl), trailing: switch u.chosen {true: Symbol(name: "check_circle", color: "primary"), default: Symbol(name: "add")}, onTap: event "pick" {name: u.username})
 }]);
+
+widget ReminderPrompt = switch data.reminderPrompt {true: Padding(padding: [0.0, 12.0, 0.0, 12.0], child: Surface(child: Column(crossAxisAlignment: "stretch", children: [
+  Label(text: data.reminderHint, style: "bodyMedium"), Gap(size: 8), ActionBar(actions: [Button(label: "暂不开启", variant: "text", onPressed: event "reminderLater" {}), Button(label: "设置提醒", variant: "tonal", onPressed: event "manage" {})]),
+]))), default: SizedBoxShrink()};
