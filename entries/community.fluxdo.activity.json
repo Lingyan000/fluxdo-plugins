@@ -1,24 +1,25 @@
 {
   "id": "community.fluxdo.activity",
   "name": "动态订阅",
-  "version": "1.4.0",
+  "version": "1.0.0",
   "apiVersion": 2,
   "author": "FluxDO 社区",
-  "summary": "批量更新订阅与历史分页，从关注或旧名单导入，支持四种语言。",
-  "description": "按人、类型和未读筛选发帖、回复、赞、回应与 Boost，点击打开原生话题。每人最多缓存最近 200 条，并受总容量约束；历史通过服务器分页，每段显示最多 400 条，可继续较早记录。可独立开启系统后台更新与通知，系统关闭通知时提供设置入口。手机与宽屏使用自适应布局，卡片显示订阅人数和未读统计。预览为模拟数据。",
+  "summary": "订阅论坛成员动态，按人、类型和未读筛选，支持历史分页与提醒。",
+  "description": "添加成员，从关注列表选择或批量导入名单，按人、动态类型和未读筛选并打开原生话题。每人最多缓存最近 200 条，并受总容量限制；历史通过服务器分页，每段最多显示 400 条，可继续更早记录。保存订阅后引导按需配置通知与后台检查，后台执行由系统调度。卡片展示订阅与未读统计，支持四语与宽屏布局，预览为模拟数据。",
   "repository": "https://github.com/Lingyan000/fluxdo-plugins",
-  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/activity-feed-1.4.0/activity-feed-1.4.0.fluxplugin",
-  "sha256": "d990fdbe5646597dc9e850af1c2e1b3b980cce90d8473b6e0edf5297fb3d399c",
+  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/activity-feed-v1.0.0/activity-feed-v1.0.0.fluxplugin",
+  "sha256": "20a3dd6cb6b5f43b9a994c895cb6bdcb49c16f1aedec2198c0dabe09ca921a75",
   "icon": "history",
   "categories": [
     "论坛"
   ],
   "screenshots": [
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-1.2.0/plugins/activity-feed/previews/service-card.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-1.2.0/plugins/activity-feed/previews/mobile-large.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-1.2.0/plugins/activity-feed/previews/desktop-dark.png"
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/service-card.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/mobile-large.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/reminder-mobile-large.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/desktop-dark.png"
   ],
-  "changelog": "使用显式账号存储，首次订阅按需申请当前账号和动态权限；拒绝后可再次申请。资料读取合并缓存，关注分页支持取消和迟到结果隔离。增加作者签名，保留原订阅与权限选择。需支持 storageScopes 的宿主。",
+  "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
   "requiredFeatures": [
     "forumRead",
     "navigationEntries",
@@ -35,23 +36,28 @@
     "hostEnvironment",
     "pageChrome",
     "manifestLocalization",
-    "storageScopes"
+    "storageScopes",
+    "horizontalScroll",
+    "contentEmphasis"
   ],
   "locales": {
     "en": {
       "name": "Activity feed",
       "summary": "Follow selected members, keep recent activity and see unread updates.",
-      "description": "Follow selected members, keep recent activity and see unread updates."
+      "description": "Follow selected members, keep recent activity and see unread updates.",
+      "changelog": "First stable release. Requires the matching host capabilities. For an existing development version, use the original market detail menu to review a version switch or reinstall and keep compatible data and permissions. Automatic updates do not downgrade."
     },
     "zh_TW": {
       "name": "動態訂閱",
       "summary": "按名單聚合論壇動態，保留最近記錄並提醒未讀。",
-      "description": "按名單聚合論壇動態，保留最近記錄並提醒未讀。"
+      "description": "按名單聚合論壇動態，保留最近記錄並提醒未讀。",
+      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留相容資料與權限。自動更新不降版。"
     },
     "zh_HK": {
       "name": "動態訂閲",
       "summary": "按名單聚合論壇動態，保留最近記錄並提醒未讀。",
-      "description": "按名單聚合論壇動態，保留最近記錄並提醒未讀。"
+      "description": "按名單聚合論壇動態，保留最近記錄並提醒未讀。",
+      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留兼容資料與權限。自動更新不降版。"
     }
   },
   "permissionsSummary": {
@@ -68,5 +74,6 @@
     "networkHosts": [],
     "linkHosts": []
   },
-  "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16"
+  "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16",
+  "channel": "stable"
 }

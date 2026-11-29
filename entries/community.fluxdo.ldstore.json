@@ -1,26 +1,88 @@
 {
   "id": "community.fluxdo.ldstore",
   "name": "LD士多",
-  "version": "2.0.2",
+  "version": "1.0.0",
   "apiVersion": 2,
   "author": "FluxDO 社区",
-  "summary": "浏览商品、连接士多账号、使用原生 LDC 收银台并查询订单。",
-  "description": "浏览与搜索商品，原生登录、确认订单、使用 LDC 支付并查看交付内容。",
+  "summary": "原生商城、订单、LDC 支付、评论与消息，支持补货提醒和求购洽谈。",
+  "description": "浏览与搜索商品，查看商品详情、评论及卖家信息；确认士多协议并授权登录，通过原生 LDC 收银台主动确认付款。管理订单、交付、优惠券、收藏、售后和举报，使用已有求购会话。补货订阅可按需开启通知与后台检查。需要配套的新宿主，预览为模拟数据。",
   "repository": "https://github.com/Lingyan000/fluxdo-plugins",
-  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/ld-store-2.0.2/ld-store-2.0.2.fluxplugin",
-  "sha256": "7c1f7cf51e851f7bc9004da2c247bce911c2b594ddee5429664ad9e39b1bef71",
+  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/ld-store-v1.0.0/ld-store-v1.0.0.fluxplugin",
+  "sha256": "04b24eb59e66403c095abb5b0c67d5185cbf48ac65fd6c65288d358cfe28640e",
   "icon": "storefront",
   "categories": [
     "购物"
   ],
-  "screenshots": [],
-  "changelog": "商品、订单和评论支持上滑自动分页，商品卡片支持同排等高。需要更新 FluxDO 宿主，旧版仍可手动加载更多。",
+  "screenshots": [
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/market-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/product-sheet-empty-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/order-sheet-dark.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/review-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/messages-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/chat-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/service-card-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/product-restock-reminder-light.png"
+  ],
+  "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
+  "requiredFeatures": [
+    "confirmationDialog",
+    "virtualGrid",
+    "nativeExecutionLimits",
+    "cardNavigation",
+    "contentPresentation",
+    "runtimePermissions",
+    "modalDismiss",
+    "eventStreams",
+    "pageChrome",
+    "loadingPlaceholders",
+    "navigationReplacement",
+    "credentialClaims",
+    "iconButtonContent",
+    "hostEnvironment",
+    "fileAttachments",
+    "scheduledTasks",
+    "localNotifications",
+    "navigationBadge",
+    "navigationEntries",
+    "notificationStatus",
+    "manifestLocalization",
+    "accountDataMigration",
+    "storageScopes",
+    "extendedPages",
+    "timelinePages",
+    "inputOptions",
+    "timelineAlignment",
+    "lazyPageLayout"
+  ],
+  "locales": {
+    "en": {
+      "name": "LD Store",
+      "summary": "Browse products, sign in, confirm orders, pay with LDC and view delivery details.",
+      "description": "Browse products, sign in, confirm orders, pay with LDC and view delivery details.",
+      "changelog": "First stable release. Requires the matching host capabilities. For an existing development version, use the original market detail menu to review a version switch or reinstall and keep compatible data and permissions. Automatic updates do not downgrade."
+    },
+    "zh_TW": {
+      "name": "LD士多",
+      "summary": "瀏覽與搜尋商品，原生登入、確認訂單、使用 LDC 支付並檢視交付內容。",
+      "description": "瀏覽與搜尋商品，原生登入、確認訂單、使用 LDC 支付並檢視交付內容。",
+      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留相容資料與權限。自動更新不降版。"
+    },
+    "zh_HK": {
+      "name": "LD士多",
+      "summary": "瀏覽與搜索商品，原生登錄、確認訂單、使用 LDC 支付並查看交付內容。",
+      "description": "瀏覽與搜索商品，原生登錄、確認訂單、使用 LDC 支付並查看交付內容。",
+      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留兼容資料與權限。自動更新不降版。"
+    }
+  },
   "channel": "stable",
   "permissionsSummary": {
     "permissions": [
+      "background",
+      "foregroundTasks",
       "identity",
       "links",
       "network",
+      "notifications",
       "payments",
       "publicImages",
       "sandbox",
@@ -36,5 +98,5 @@
       "ldcstore.com"
     ]
   },
-  "publisherKeyFingerprint": null
+  "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16"
 }
