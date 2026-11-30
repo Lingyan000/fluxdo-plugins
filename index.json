@@ -12,7 +12,7 @@
       "description": "添加成员，从关注列表选择或批量导入名单，按人、动态类型和未读筛选并打开原生话题。每人最多缓存最近 200 条，并受总容量限制；历史通过服务器分页，每段最多显示 400 条，可继续更早记录。保存订阅后引导按需配置通知与后台检查，后台执行由系统调度。卡片展示订阅与未读统计，支持四语与宽屏布局，预览为模拟数据。",
       "repository": "https://github.com/Lingyan000/fluxdo-plugins",
       "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/activity-feed-v1.0.0/activity-feed-v1.0.0.fluxplugin",
-      "sha256": "20a3dd6cb6b5f43b9a994c895cb6bdcb49c16f1aedec2198c0dabe09ca921a75",
+      "sha256": "61dafbb500c03e2c62c6b548cdec1d245d206476fbfe5ca670fd42eb00882ae9",
       "icon": "history",
       "categories": [
         "论坛"
@@ -79,7 +79,9 @@
         "linkHosts": []
       },
       "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16",
-      "channel": "stable"
+      "channel": "stable",
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 21q-3.15 0-5.575-1.912T3.275 14.2q-.1-.375.15-.687t.675-.363q.4-.05.725.15t.45.6q.6 2.25 2.475 3.675T12 19q2.925 0 4.963-2.037T19 12t-2.037-4.962T12 5q-1.725 0-3.225.8T6.25 8H8q.425 0 .713.288T9 9t-.288.713T8 10H4q-.425 0-.712-.288T3 9V5q0-.425.288-.712T4 4t.713.288T5 5v1.35q1.275-1.6 3.113-2.475T12 3q1.875 0 3.513.713t2.85 1.924t1.925 2.85T21 12t-.712 3.513t-1.925 2.85t-2.85 1.925T12 21m1-9.4l2.5 2.5q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-2.8-2.8q-.15-.15-.225-.337T11 11.975V8q0-.425.288-.712T12 7t.713.288T13 8z\"/></svg>",
+      "iconMonochrome": true
     },
     {
       "id": "community.fluxdo.ldstore",
@@ -91,7 +93,7 @@
       "description": "浏览与搜索商品，查看商品详情、评论及卖家信息；确认士多协议并授权登录，通过原生 LDC 收银台主动确认付款。管理订单、交付、优惠券、收藏、售后和举报，使用已有求购会话。补货订阅可按需开启通知与后台检查。需要配套的新宿主，预览为模拟数据。",
       "repository": "https://github.com/Lingyan000/fluxdo-plugins",
       "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/ld-store-v1.0.0/ld-store-v1.0.0.fluxplugin",
-      "sha256": "04b24eb59e66403c095abb5b0c67d5185cbf48ac65fd6c65288d358cfe28640e",
+      "sha256": "3f42d4e3470d77ceebf18ebfb4e0913ea8de9784a92fc34bf8a7243a8e6157ad",
       "icon": "storefront",
       "categories": [
         "购物"
@@ -181,7 +183,9 @@
           "ldcstore.com"
         ]
       },
-      "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16"
+      "publisherKeyFingerprint": "3c7a4d7fc1828696057c350f14b0756675831dc930b0a28bf26a3ecfe9613e16",
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M5.025 21q-.825 0-1.412-.587T3.025 19v-7.95q-.575-.525-.887-1.35t-.013-1.8l1.05-3.4q.2-.65.713-1.075T5.075 3h13.9q.675 0 1.175.413t.725 1.087l1.05 3.4q.3.975-.012 1.775t-.888 1.375V19q0 .825-.587 1.413T19.025 21zm9.2-11q.675 0 1.025-.462t.275-1.038l-.55-3.5h-1.95v3.7q0 .525.35.913t.85.387m-4.5 0q.575 0 .938-.388t.362-.912V5h-1.95l-.55 3.5q-.1.6.262 1.05t.938.45m-4.45 0q.45 0 .787-.325t.413-.825L7.025 5h-1.95l-1 3.35q-.15.5.162 1.075T5.275 10m13.5 0q.725 0 1.05-.575t.15-1.075L18.925 5h-1.9l.55 3.85q.075.5.413.825t.787.325m-13.75 9h14v-7.05q-.125.05-.162.05h-.088q-.675 0-1.187-.225t-1.013-.725q-.45.45-1.025.7t-1.225.25q-.675 0-1.263-.25t-1.037-.7q-.425.45-.987.7T9.825 12q-.725 0-1.312-.25t-1.038-.7q-.525.525-1.037.738T5.275 12h-.112q-.063 0-.138-.05zm14 0h-14z\"/></svg>",
+      "iconMonochrome": true
     },
     {
       "id": "community.fluxdo.quicknotes",
@@ -193,7 +197,7 @@
       "description": "内容保存在当前设备，无网络权限。卡片显示字数、读取、保存和失败状态；连续输入合并后串行保存，读取不会覆盖草稿。保存失败可重试，复制当前文本，清空前确认。保留原存储键与范围，支持四语和明暗主题，预览为模拟数据。",
       "repository": "https://github.com/Lingyan000/fluxdo-plugins",
       "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/quick-notes-v1.0.0/quick-notes-v1.0.0.fluxplugin",
-      "sha256": "7a5ac44a36f412893f87b27d9a3c0cf4f63f33621ea41a387a3ca97fc2992761",
+      "sha256": "23ee9c72272247a6a8ab15521b2ce7804a628d288b5f6a78e85316ce3a90af7f",
       "icon": "edit",
       "categories": [
         "效率"
@@ -239,7 +243,9 @@
           "description": "保存在設備上的輕量備忘，可在元宇宙中直接編輯。",
           "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留兼容資料與權限。自動更新不降版。"
         }
-      }
+      },
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M5 19h1.425L16.2 9.225L14.775 7.8L5 17.575zm-1 2q-.425 0-.712-.288T3 20v-2.425q0-.4.15-.763t.425-.637L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.437.65T21 6.4q0 .4-.138.763t-.437.662l-12.6 12.6q-.275.275-.638.425t-.762.15zM19 6.4L17.6 5zm-3.525 2.125l-.7-.725L16.2 9.225z\"/></svg>",
+      "iconMonochrome": true
     }
   ]
 }

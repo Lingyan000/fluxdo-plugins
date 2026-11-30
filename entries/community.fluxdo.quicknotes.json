@@ -8,7 +8,7 @@
   "description": "内容保存在当前设备，无网络权限。卡片显示字数、读取、保存和失败状态；连续输入合并后串行保存，读取不会覆盖草稿。保存失败可重试，复制当前文本，清空前确认。保留原存储键与范围，支持四语和明暗主题，预览为模拟数据。",
   "repository": "https://github.com/Lingyan000/fluxdo-plugins",
   "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/quick-notes-v1.0.0/quick-notes-v1.0.0.fluxplugin",
-  "sha256": "7a5ac44a36f412893f87b27d9a3c0cf4f63f33621ea41a387a3ca97fc2992761",
+  "sha256": "23ee9c72272247a6a8ab15521b2ce7804a628d288b5f6a78e85316ce3a90af7f",
   "icon": "edit",
   "categories": [
     "效率"
@@ -54,5 +54,7 @@
       "description": "保存在設備上的輕量備忘，可在元宇宙中直接編輯。",
       "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留兼容資料與權限。自動更新不降版。"
     }
-  }
+  },
+  "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M5 19h1.425L16.2 9.225L14.775 7.8L5 17.575zm-1 2q-.425 0-.712-.288T3 20v-2.425q0-.4.15-.763t.425-.637L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.437.65T21 6.4q0 .4-.138.763t-.437.662l-12.6 12.6q-.275.275-.638.425t-.762.15zM19 6.4L17.6 5zm-3.525 2.125l-.7-.725L16.2 9.225z\"/></svg>",
+  "iconMonochrome": true
 }
