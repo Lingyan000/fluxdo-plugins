@@ -26,7 +26,7 @@ LD士多的 FluxDO 原生插件，支持商品搜索与筛选、详情和评论�
 
 ```sh
 node tools/localize.mjs
-node tools/package.mjs plugins/ld-store dist/ld-store-v1.0.0.fluxplugin
+node tools/package.mjs plugins/ld-store dist/ld-store.fluxplugin
 ```
 
 测试与宿主实现见 [FluxDO](https://github.com/Lingyan000/fluxdo)。

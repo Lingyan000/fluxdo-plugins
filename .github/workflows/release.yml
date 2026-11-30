@@ -13,6 +13,10 @@ on:
         description: 仅准备草稿，验收后再公开
         type: boolean
         default: true
+      package_only:
+        description: 仅导出签名包和校验文件
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -52,7 +56,18 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/plugin-key.pem"' EXIT
           node tools/package.mjs "plugins/$PLUGIN" "artifacts/$TAG.fluxplugin" --key "$RUNNER_TEMP/plugin-key.pem"
           cd artifacts && sha256sum "$TAG.fluxplugin" > SHA256SUMS.txt
+      - name: 保存待验收的签名包
+        if: inputs.package_only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.release.outputs.tag }}
+          path: |
+            artifacts/${{ steps.release.outputs.tag }}.fluxplugin
+            artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 3
       - name: Create immutable release
+        if: ${{ !inputs.package_only }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}

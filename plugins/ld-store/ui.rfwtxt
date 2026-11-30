@@ -215,7 +215,7 @@ widget Review = PageLayout(loading: data.loading, onRefresh: event "retry" {}, f
     Gap(size: 24), SectionTitle(title: data.i18n.s548698f65a7ee317), Gap(size: 12),
     switch data.quoteInitialLoading {true: Skeleton(child: Surface(child: Column(crossAxisAlignment: "stretch", children: [SkeletonBox(height: 20), Gap(size: 24), SkeletonBox(height: 20)]))), default: SizedBoxShrink()},
     switch data.quoteReady {true: Surface(padding: [0.0], child: Column(crossAxisAlignment: "stretch", children: [
-      ...for c in data.couponRows: ListItem(title: c.label, subtitle: c.subtitle, trailing: switch c.selected {true: Symbol(name: "check_circle", color: "primary"), default: Symbol(name: "gift", color: "onSurfaceVariant")}, onTap: event "quoteCoupon" {id: c.id}),
+      ...for c in data.couponRows: ListItem(title: c.label, subtitle: c.subtitle, trailing: switch c.selected {true: Symbol(name: "check_circle", color: "primary"), default: Symbol(name: "redeem", color: "onSurfaceVariant")}, onTap: event "quoteCoupon" {id: c.id}),
       ListItem(title: data.i18n.s62f82dbf90e2261c, trailing: switch data.noCoupon {true: Symbol(name: "check_circle", color: "primary"), default: SizedBoxShrink()}, onTap: event "quoteCoupon" {id: ""}),
       ...for c in data.unavailableCoupons: ListItem(title: c.label, subtitle: c.reason, leading: Symbol(name: "info", color: "onSurfaceVariant")),
     ])), default: SizedBoxShrink()},
@@ -319,7 +319,7 @@ widget Account = ListPage(loading: data.overviewLoading, onRefresh: event "overv
     ListItem(title: data.i18n.s7c7dea47f57597f4, subtitle: data.i18n.s7c2fda7ef4a1229c, leading: Symbol(name: "history"), trailing: Symbol(name: "chevron_right"), onTap: event "orders" {}),
     switch data.hasRefundAttention {true: ListItem(title: data.refundHint, leading: Symbol(name: "info"), trailing: Symbol(name: "chevron_right"), onTap: event "orders" {status: "refund_pending,refunded,refund_failed"}), default: SizedBoxShrink()},
     ListItem(title: data.i18n.s9385bfefca5882f1, leading: Symbol(name: "favorite"), trailing: Symbol(name: "chevron_right"), onTap: event "favorites" {}),
-    ListItem(title: data.i18n.s731c8bf2f14a1505, subtitle: data.couponHint, leading: Symbol(name: "gift"), trailing: Symbol(name: "chevron_right"), onTap: event "coupons" {}),
+    ListItem(title: data.i18n.s731c8bf2f14a1505, subtitle: data.couponHint, leading: Symbol(name: "redeem"), trailing: Symbol(name: "chevron_right"), onTap: event "coupons" {}),
     ListItem(title: data.i18n.s29d8e8ee6822135d, leading: Symbol(name: "flag"), trailing: Symbol(name: "chevron_right"), onTap: event "reports" {}),
     switch data.authorized {true: ListItem(title: data.i18n.s03671d6ddf237f70, leading: Symbol(name: "notifications"), trailing: Symbol(name: "chevron_right"), onTap: event "reminders" {}), default: SizedBoxShrink()},
     ListItem(title: data.i18n.s76d90cc920c904c8, leading: Symbol(name: "mail"), trailing: Symbol(name: "chevron_right"), onTap: event "chats" {}),

@@ -628,7 +628,7 @@ function productView(raw) {
     discount:original ? Math.round((1-value/base)*100)+'% 优惠' : '',originalLabel:original ? '原价 '+original : '',
     type, typeLabel:({cdk:'自动发卡',normal:flag(p.autoDelivery) ? '自动发货' : '手动发货',link:'外链商品',store:'小店'})[type] || '商品',
     listingNote:[p.duoPromotion?.kind==='paid' ? '广告' : '',flag(p.isPinned) && flag(p.pinIsPaid) ? (p.pinType==='category' ? '士多优选' : '士多甄选') : '',flag(p.isTestMode) ? '测试商品' : ''].filter(Boolean).join(' · '),
-    typeIcon:({cdk:'key',normal:'gift',link:'link',store:'storefront'})[type] || 'gift',
+    typeIcon:({cdk:'key',normal:'redeem',link:'link',store:'storefront'})[type] || 'redeem',
     category:display(p.categoryName), stock:'库存 '+stockLabel(p),sold:'已售 '+display(p.soldCount ?? 0),
     sellerName:display(p.sellerName || p.sellerUsername),sellerUsername:display(p.sellerUsername),sellerAvatar:accountAvatar({avatar:p.sellerAvatar,avatarUrl:p.sellerAvatarUrl}),
     availability:({offline:'已下架',inactive:'已下架',offline_manual:'已下架',pending:'审核中',pending_ai:'审核中',pending_manual:'待人工审核',rejected:'已拒绝',ai_rejected:'已拒绝',manual_rejected:'已拒绝'})[p.status] || '',

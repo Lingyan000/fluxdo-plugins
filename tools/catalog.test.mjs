@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import {readFileSync} from 'node:fs';
-import { validateEntry, validatePackage, validateRelease, validateCatalogTransition } from './catalog.mjs';
+import { iconsDigest, validateEntry, validatePackage, validateRelease, validateCatalogTransition } from './catalog.mjs';
 
 const manifest = { schema: 8, apiVersion: 1, id: 'example.plugin', version: '1.0.0', ui: 'ui.rfwtxt', script: 'main.js' };
 const bytes = Buffer.from(JSON.stringify({ manifest, files: { 'ui.rfwtxt': 'import fluxdo; widget Card = Gap();', 'main.js': 'fluxdo.on("card.load", () => {});' } }));
@@ -34,6 +34,28 @@ test('发布测试版保留正式条目，撤回需要显式声明', () => {
 test('校验目录与插件包身份', () => {
   validateEntry(entry);
   validatePackage(bytes, entry);
+});
+
+test('目录主图标、颜色模式与包内图标必须匹配签名清单中的摘要', () => {
+  const svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+  const icons = {badge: {svg, monochrome: false}};
+  const bundle = {...JSON.parse(bytes), manifest: {...manifest, icon: 'badge', iconsSha256: iconsDigest(icons)}, icons};
+  const preview = marketPreview(bundle);
+  assert.equal(preview.iconSvg, svg);
+  assert.equal(preview.iconMonochrome, false);
+  function check(candidate, fields = {}) {
+    const data = Buffer.from(JSON.stringify(candidate));
+    const record = {...entry, ...preview, ...fields, sha256: createHash('sha256').update(data).digest('hex')};
+    validateEntry(record);
+    validatePackage(data, record);
+  }
+  check(bundle);
+  assert.throws(() => check(bundle, {iconMonochrome: true}), /颜色模式/);
+  assert.throws(() => check(bundle, {icon: 'other'}), /主图标名称/);
+  assert.throws(() => check(bundle, {iconSvg: svg.replace('r="9"', 'r="6"')}), /主图标/);
+  assert.throws(() => check({...bundle, icons: {}}), /清单摘要/);
+  assert.throws(() => check({...bundle, manifest}), /清单摘要/);
+  assert.throws(() => validateEntry({...entry, iconMonochrome: true}), /随 SVG/);
 });
 
 test('市场和清单的本地化只允许显示字段',()=>{

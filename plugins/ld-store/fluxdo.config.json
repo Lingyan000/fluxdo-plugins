@@ -4,6 +4,7 @@
     "script": "src/main.js",
     "ui": "src/ui.rfwtxt"
   },
+  "icons": ["key", "link", "redeem", "storefront"],
   "runtimeHelpers": [
     "data"
   ]

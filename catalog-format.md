@@ -40,6 +40,8 @@ schema 10 插件可声明 `requiredFeatures: ["confirmationDialog", "virtualGrid
 
 ## 权限与发布者预览
 
+市场可以用 `iconSvg` 展示包内主图标，`iconMonochrome` 为布尔值，缺省按单色处理。刷新预览时，两项都取自实际附件的 `icons[manifest.icon]`。该附件须先通过大小、SHA-256 与作者签名校验。清单中的 `iconsSha256` 绑定整个图标表，SVG、选中态与颜色模式一起参与摘要计算。已发布附件没有主图标 SVG 时，目录也省略这两项。
+
 目录 schemaVersion 保持 1。`permissionsSummary` 可选，包含按字典排序去重的 `permissions`（宿主权限类别名）、`networkHosts` 和 `linkHosts`。`publisherKeyFingerprint` 缺省表示尚未提供预览，显式 null 表示未签名，64 位小写十六进制字符串表示规范 RSA 公钥 `{e,kty,n}` 的 SHA-256 指纹。旧目录缺字段时，客户端显示安装时核验，不推断为未签名。
 
 `fluxdo market-entry` 从刚构建的包生成预览。维护现有条目可执行 `node tools/catalog.mjs --refresh-preview`：先验证条目指向的公开 Release、附件摘要、签名与清单，再生成预览；不使用当前工作区新版本的清单补写旧发行摘要。`--verify-packages` 拒绝目录摘要与包不一致。客户端下载时也核对摘要，实际授权始终由已验真的包内清单决定。

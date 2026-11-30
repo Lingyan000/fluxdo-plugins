@@ -10,7 +10,7 @@
 
 正式版 1.0.0 已收录默认市场，需要支持清单全部能力（包括 `notificationStatus` 与 `hostEnvironment`）的 FluxDO。同源且数据兼容的替换保留订阅与已读记录；已有较高开发版请从原市场详情的更多菜单审阅切换，自动更新不会降版。界面支持简体、台湾繁体、香港繁体和英文，切换语言保留内容。
 
-修改 `src/main.js`、`src/ui.rfwtxt` 和 `locales/en.json` 后执行 `node tools/localize.mjs`，不要直接编辑根目录的生成脚本与界面。用 `node tools/package.mjs plugins/activity-feed dist/activity-feed-v1.0.0.fluxplugin` 打包，真实宿主使用同一发行包运行 QuickJS、存储和界面回归。
+修改 `src/main.js`、`src/ui.rfwtxt` 和 `locales/en.json` 后执行 `node tools/localize.mjs` 和 `node tools/icons.mjs`，再用 `node tools/package.mjs plugins/activity-feed dist/activity-feed.fluxplugin` 打包。真实宿主使用同一发行包运行 QuickJS、存储和界面回归。
 
 卡片下方仅显示订阅人数和未读动态，点击标题、空白或统计区域可进入动态页。卡片内容仍由插件 UI 声明，宿主只负责默认页面路由与独立管理菜单。
 

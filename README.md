@@ -38,6 +38,8 @@ node tools/package.mjs plugins/quick-notes dist/quick-notes.fluxplugin
 
 打包会输出 SHA-256，供市场条目使用。插件界面与清单还需通过 FluxDO 安装器校验。
 
+市场里的插件将离线提取的图标保存在各自的 `icons.json`，与生成的界面一起提交。修改图标或界面后，用支持随包图标的插件 CLI 运行 `node tools/localize.mjs` 和 `node tools/icons.mjs`。使用本地工具仓时，将 `FLUXDO_PLUGIN_TOOLS` 设为已构建的仓库目录。`node tools/icons.mjs --check` 会重新提取并逐项比对。打包器核对输入后才会复用已生成的图标。
+
 ## 维护语言资源
 
 士多、动态订阅与随手记的业务源文件位于各插件 `src/`，英文译文在 `locales/en.json`。执行 `npm ci --ignore-scripts`、`npm run localize` 后生成四种语言的文案目录及根目录 JS/RFW，打包只包含清单指向的生成文件。请勿直接编辑生成文件。CI 使用 `node tools/localize.mjs --check` 验证源码、语言资源、清单与产物同步。
@@ -51,6 +53,8 @@ node tools/package.mjs plugins/quick-notes dist/quick-notes.fluxplugin
 ## 作者签名与发布
 
 仓库内插件使用 `publisher-key.json` 对应的作者密钥签名。公开公钥用于核对作者，首次安装或从无签名版本升级仍需用户审阅；签名不能代替市场来源和权限审查。后续相同作者、未扩权的版本可按宿主更新策略自动安装。
+
+在该工作流勾选「仅导出签名包和校验文件」可以下载指定源码提交的签名产物，在宿主验收后再处理发行附件。
 
 手动运行「签署并发布插件」工作流，选择 `plugins` 下的目录、发布渠道和是否保留为草稿（默认）。工作流校验源码与本地化产物后，从仓库 Secret `PLUGIN_SIGNING_KEY` 读取密钥、签名、生成摘要并创建 `<目录>-v<版本>` Release。包内版本遵循 SemVer，标签带 `v`，避免与开发期标签混用；已有标签拒绝覆盖。密钥轮换使用 CLI 的 `--previous-key` 生成连续性证明，不能直接换一把密钥覆盖旧包。
 

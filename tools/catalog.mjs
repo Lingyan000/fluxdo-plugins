@@ -9,6 +9,27 @@ import { Script } from 'node:vm';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const maxBundleBytes = 2 * 1024 * 1024;
 
+function validateSvg(svg) {
+  assert.ok(typeof svg === 'string' && Buffer.byteLength(svg) <= 8192, '图标 SVG 超过 8 KiB 或类型无效');
+  const text = svg.trim();
+  assert.ok(/^<svg\b/i.test(text) && /<\/svg>$/i.test(text), '图标须为完整 SVG');
+  assert.doesNotMatch(text, /<\s*(?:script|foreignObject|image|iframe|object|embed|use)\b|\b(?:xlink:)?href\s*=|\bon[a-z]+\s*=|javascript\s*:|url\s*\(/i, '图标仅支持静态 SVG');
+}
+
+function validateIcons(icons) {
+  if (icons === undefined) return;
+  assert.ok(icons && typeof icons === 'object' && !Array.isArray(icons), '图标集合须为对象');
+  assert.ok(Object.keys(icons).length <= 64, '插件图标超过 64 个');
+  for (const [name, asset] of Object.entries(icons)) {
+    assert.ok(name.length <= 64 && /^[a-z0-9_]+(?::[a-z0-9_-]+)?$/.test(name), '图标名无效');
+    assert.ok(asset && typeof asset === 'object' && !Array.isArray(asset) &&
+      Object.keys(asset).every(field => ['svg', 'filledSvg', 'monochrome'].includes(field)), '图标定义无效');
+    validateSvg(asset.svg);
+    if (asset.filledSvg !== undefined) validateSvg(asset.filledSvg);
+    assert.ok(asset.monochrome === undefined || typeof asset.monochrome === 'boolean', '图标 monochrome 须为布尔值');
+  }
+}
+
 function https(value) {
   const url = new URL(value);
   assert.equal(url.protocol, 'https:');
@@ -69,6 +90,10 @@ export function validateEntry(entry) {
   }
   for (const image of entry.screenshots ?? []) https(image);
   assert.ok(entry.icon === undefined || (typeof entry.icon === 'string' && entry.icon.length <= 64));
+  if (entry.iconSvg !== undefined) validateSvg(entry.iconSvg);
+  if (entry.iconMonochrome !== undefined) {
+    assert.ok(entry.iconSvg !== undefined && typeof entry.iconMonochrome === 'boolean', '图标颜色模式须随 SVG 提供');
+  }
   if(Object.hasOwn(entry,'publisherKeyFingerprint'))assert.ok(entry.publisherKeyFingerprint===null||/^[a-f0-9]{64}$/.test(entry.publisherKeyFingerprint),'发布者指纹无效');
   if(entry.permissionsSummary!==undefined){
     const summary=entry.permissionsSummary;assert.ok(summary&&typeof summary==='object'&&!Array.isArray(summary));
@@ -87,8 +112,14 @@ export function validatePackage(bytes, entry) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, '摘要不匹配');
   const bundle = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   const {manifest,files} = bundle;
+  validateIcons(bundle.icons);
   verifyPublisher(bundle);
   const preview=marketPreview(bundle);
+  if (entry.iconSvg !== undefined) {
+    assert.equal(entry.iconSvg.trim(), preview.iconSvg?.trim(), '目录主图标与插件包不一致');
+    assert.equal(entry.iconMonochrome ?? true, preview.iconMonochrome, '目录图标颜色模式与插件包不一致');
+    if (entry.icon !== undefined) assert.equal(entry.icon, manifest.icon, '目录主图标名称与插件包不一致');
+  }
   if(entry.permissionsSummary!==undefined)assert.deepEqual(entry.permissionsSummary,preview.permissionsSummary,'目录权限摘要与插件包不一致');
   if(Object.hasOwn(entry,'publisherKeyFingerprint'))assert.equal(entry.publisherKeyFingerprint,preview.publisherKeyFingerprint,'目录发布者与插件包不一致');
   assert.equal(manifest.id, entry.id);
@@ -189,7 +220,14 @@ function canonical(value){
   if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
   assert.ok(typeof value!=='number'||Number.isSafeInteger(value));return JSON.stringify(value);
 }
+export function iconsDigest(icons) {
+  return createHash('sha256').update(canonical(icons)).digest('hex');
+}
 function verifyPublisher(bundle){
+  if (Object.hasOwn(bundle, 'icons') || Object.hasOwn(bundle.manifest, 'iconsSha256')) {
+    assert.ok(bundle.icons && typeof bundle.icons === 'object' && !Array.isArray(bundle.icons), '缺少清单声明的图标集合');
+    assert.equal(bundle.manifest.iconsSha256, iconsDigest(bundle.icons), '插件图标与清单摘要不一致');
+  }
   const publisher=bundle.publisher;if(!publisher)return;
   assert.equal(publisher.algorithm,'RSA-SHA256');
   const hash=value=>createHash('sha256').update(value).digest('hex');

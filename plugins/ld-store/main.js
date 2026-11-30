@@ -770,7 +770,7 @@ function productView(raw) {
     discount:original ? Math.round((1-value/base)*100)+__text("s1e25aae959390c1e") : '',originalLabel:original ? __text("se3e9fb6561bfe947")+original : '',
     type, typeLabel:({cdk:__text("s2e93b02a6f2d933d"),normal:flag(p.autoDelivery) ? __text("sa975900b2131e6ba") : __text("s68e1bf5ad3f8d4da"),link:__text("s22bc037be323ad0f"),store:__text("seabdd88a46bf9a21")})[type] || __text("s58fdb0941f368f2b"),
     listingNote:[p.duoPromotion?.kind==='paid' ? __text("s5f9f1409615a5128") : '',flag(p.isPinned) && flag(p.pinIsPaid) ? (p.pinType==='category' ? __text("sb1920c528cf40491") : __text("s2a48697cc1b4ea6c")) : '',flag(p.isTestMode) ? __text("s6d6a04a208f4e713") : ''].filter(Boolean).join(' · '),
-    typeIcon:({cdk:'key',normal:'gift',link:'link',store:'storefront'})[type] || 'gift',
+    typeIcon:({cdk:'key',normal:'redeem',link:'link',store:'storefront'})[type] || 'redeem',
     category:display(p.categoryName), stock:__text("s55df57d3e94a2368")+stockLabel(p),sold:__text("s3b899ac238bb1f09")+display(p.soldCount ?? 0),
     sellerName:display(p.sellerName || p.sellerUsername),sellerUsername:display(p.sellerUsername),sellerAvatar:accountAvatar({avatar:p.sellerAvatar,avatarUrl:p.sellerAvatarUrl}),
     availability:({offline:__text("s88e7b1ccfff8009a"),inactive:__text("s88e7b1ccfff8009a"),offline_manual:__text("s88e7b1ccfff8009a"),pending:__text("sa9f71b911f2a8c3d"),pending_ai:__text("sa9f71b911f2a8c3d"),pending_manual:__text("s8fb733f152961629"),rejected:__text("sf098218a3032a625"),ai_rejected:__text("sf098218a3032a625"),manual_rejected:__text("sf098218a3032a625")})[p.status] || '',

@@ -13,9 +13,11 @@ export function marketPreview(bundle) {
     links:!!m.links?.length,publicImages:p.publicImages===true,
   };
   const key=bundle.publisher?.key;
+  const icon = bundle.icons?.[m.icon];
   return {
     permissionsSummary:{permissions:Object.keys(declared).filter(k=>declared[k]).sort(),
       networkHosts:[...new Set(p.network??[])].sort(),linkHosts:[...new Set((m.links??[]).map(r=>r.host))].sort()},
     publisherKeyFingerprint:key?createHash('sha256').update(JSON.stringify({e:key.e,kty:key.kty,n:key.n})).digest('hex'):null,
+    ...(icon ? {iconSvg: icon.svg, iconMonochrome: icon.monochrome ?? true} : {}),
   };
 }
