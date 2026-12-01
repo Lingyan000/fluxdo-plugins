@@ -14,9 +14,8 @@
     "效率"
   ],
   "screenshots": [
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/quick-notes-v1.0.0/plugins/quick-notes/previews/notes-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/quick-notes-v1.0.0/plugins/quick-notes/previews/notes-dark.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/quick-notes-v1.0.0/plugins/quick-notes/previews/notes-error-light.png"
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/quick-notes/previews/note-light.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/quick-notes/previews/note-dark.png"
   ],
   "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
   "channel": "stable",
