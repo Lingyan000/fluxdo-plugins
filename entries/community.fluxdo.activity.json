@@ -14,10 +14,8 @@
     "论坛"
   ],
   "screenshots": [
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/service-card.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/mobile-large.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/reminder-mobile-large.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/activity-feed-v1.0.0/plugins/activity-feed/previews/desktop-dark.png"
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/activity-feed/previews/feed.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/activity-feed/previews/reminders.png"
   ],
   "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
   "requiredFeatures": [

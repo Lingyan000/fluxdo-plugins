@@ -14,14 +14,9 @@
     "购物"
   ],
   "screenshots": [
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/market-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/product-sheet-empty-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/order-sheet-dark.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/review-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/messages-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/chat-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/service-card-light.png",
-    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/ld-store-v1.0.0/plugins/ld-store/previews/product-restock-reminder-light.png"
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/ld-store/previews/browse.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/ld-store/previews/product.png",
+    "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/ld-store/previews/order.png"
   ],
   "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
   "requiredFeatures": [
