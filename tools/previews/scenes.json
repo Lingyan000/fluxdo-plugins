@@ -1,0 +1,590 @@
+{
+  "images": {
+    "https://preview.example/toolkit.svg": "images/toolkit.svg",
+    "https://preview.example/music.svg": "images/music.svg",
+    "https://preview.example/coffee.svg": "images/coffee.svg",
+    "https://preview.example/notebook.svg": "images/notebook.svg",
+    "https://preview.example/lin.svg": "images/lin.svg",
+    "https://preview.example/mori.svg": "images/mori.svg",
+    "https://preview.example/he.svg": "images/he.svg"
+  },
+  "scenes": [
+    {
+      "plugin": "ld-store",
+      "name": "browse",
+      "headline": "发现值得兑换的好物",
+      "caption": "搜索、分类与价格，一眼看清。",
+      "pageTitle": "LD士多",
+      "widget": "Market",
+      "actions": "MarketActions",
+      "data": {
+        "ready": true,
+        "loading": false,
+        "initialLoading": false,
+        "error": "",
+        "buyerError": "",
+        "buyerBusy": false,
+        "message": "",
+        "more": false,
+        "loadingMore": false,
+        "authorized": true,
+        "accountName": "林间",
+        "accountAvatar": "https://preview.example/lin.svg",
+        "loginError": "",
+        "externalError": "",
+        "externalBusy": false,
+        "restockError": "",
+        "restockAvailable": false,
+        "commentsError": "",
+        "commentsMessage": "",
+        "commentsMore": false,
+        "commentsLoading": false,
+        "commentsInitialLoading": false,
+        "commentStatsReady": false,
+        "comments": [],
+        "rules": [],
+        "canComment": true,
+        "commentStats": [],
+        "reminderPrompt": false,
+        "loggingIn": false,
+        "search": "",
+        "categoryMessage": "",
+        "total": "48 件商品",
+        "selection": "全部 · 默认排序",
+        "categories": [
+          {
+            "id": "",
+            "name": "全部",
+            "selected": true
+          },
+          {
+            "id": "tool",
+            "name": "工具",
+            "selected": false
+          },
+          {
+            "id": "life",
+            "name": "生活",
+            "selected": false
+          },
+          {
+            "id": "media",
+            "name": "影音",
+            "selected": false
+          },
+          {
+            "id": "learn",
+            "name": "学习",
+            "selected": false
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "title": "开发者工具箱 · 年度版",
+            "image": "https://preview.example/toolkit.svg",
+            "value": "12.50",
+            "original": "20.00",
+            "discount": "限时优惠",
+            "stock": "库存 28",
+            "sold": "已售 126",
+            "sellerName": "林间",
+            "sellerAvatar": "https://preview.example/lin.svg",
+            "typeIcon": "key",
+            "typeLabel": "自动发卡",
+            "availability": "",
+            "preferenceTime": "",
+            "listingNote": "",
+            "hiddenItem": false
+          },
+          {
+            "id": "2",
+            "title": "白噪音与专注歌单",
+            "image": "https://preview.example/music.svg",
+            "value": "3.00",
+            "original": "",
+            "discount": "",
+            "stock": "库存 28",
+            "sold": "已售 126",
+            "sellerName": "mori",
+            "sellerAvatar": "https://preview.example/mori.svg",
+            "typeIcon": "key",
+            "typeLabel": "自动发卡",
+            "availability": "",
+            "preferenceTime": "",
+            "listingNote": "",
+            "hiddenItem": false
+          },
+          {
+            "id": "3",
+            "title": "手冲咖啡入门指南",
+            "image": "https://preview.example/coffee.svg",
+            "value": "6.00",
+            "original": "",
+            "discount": "",
+            "stock": "库存 28",
+            "sold": "已售 126",
+            "sellerName": "小禾",
+            "sellerAvatar": "https://preview.example/he.svg",
+            "typeIcon": "key",
+            "typeLabel": "自动发卡",
+            "availability": "",
+            "preferenceTime": "",
+            "listingNote": "",
+            "hiddenItem": false
+          },
+          {
+            "id": "4",
+            "title": "轻量笔记模板合集",
+            "image": "https://preview.example/notebook.svg",
+            "value": "2.50",
+            "original": "5.00",
+            "discount": "限时优惠",
+            "stock": "库存 28",
+            "sold": "已售 126",
+            "sellerName": "林间",
+            "sellerAvatar": "https://preview.example/lin.svg",
+            "typeIcon": "key",
+            "typeLabel": "自动发卡",
+            "availability": "",
+            "preferenceTime": "",
+            "listingNote": "",
+            "hiddenItem": false
+          }
+        ]
+      },
+      "visible": [
+        "开发者工具箱 · 年度版",
+        "白噪音与专注歌单"
+      ]
+    },
+    {
+      "plugin": "ld-store",
+      "name": "product",
+      "headline": "了解商品，再安心兑换",
+      "caption": "价格、优惠与交付方式，下单前心里有数。",
+      "pageTitle": "商品详情",
+      "widget": "Product",
+      "actions": "ProductActions",
+      "modal": true,
+      "data": {
+        "ready": true,
+        "loading": false,
+        "initialLoading": false,
+        "error": "",
+        "buyerError": "",
+        "buyerBusy": false,
+        "message": "",
+        "more": false,
+        "loadingMore": false,
+        "authorized": true,
+        "accountName": "林间",
+        "accountAvatar": "https://preview.example/lin.svg",
+        "loginError": "",
+        "externalError": "",
+        "externalBusy": false,
+        "restockError": "",
+        "restockAvailable": false,
+        "commentsError": "",
+        "commentsMessage": "",
+        "commentsMore": false,
+        "commentsLoading": false,
+        "commentsInitialLoading": false,
+        "commentStatsReady": false,
+        "comments": [],
+        "rules": [],
+        "canComment": true,
+        "commentStats": [],
+        "reminderPrompt": false,
+        "loggingIn": false,
+        "title": "开发者工具箱 · 年度版",
+        "image": "https://preview.example/toolkit.svg",
+        "value": "12.50",
+        "original": "20.00",
+        "buyLabel": "立即兑换",
+        "buy": true,
+        "typeLabel": "自动发卡",
+        "category": "开发工具",
+        "discount": "38% 优惠",
+        "sellerName": "林间",
+        "sellerAvatar": "https://preview.example/lin.svg",
+        "sellerProfileAvailable": true,
+        "listedAt": "2026-12-01 上架",
+        "metrics": [
+          {
+            "label": "库存",
+            "value": "28"
+          },
+          {
+            "label": "已售",
+            "value": "126"
+          },
+          {
+            "label": "浏览",
+            "value": "852"
+          }
+        ],
+        "description": "为日常开发准备的一组轻量工具。\n\n兑换后可在订单中查看授权信息与使用说明。",
+        "favoriteLabel": "收藏商品",
+        "favorited": true,
+        "productKeys": [
+          "loading",
+          "details",
+          "comments-header",
+          "comments-status",
+          "error"
+        ]
+      },
+      "visible": [
+        "开发者工具箱 · 年度版",
+        "立即兑换"
+      ],
+      "scroll": 285
+    },
+    {
+      "plugin": "ld-store",
+      "name": "order",
+      "headline": "订单进度，清清楚楚",
+      "caption": "查看付款明细，随时取回交付内容。",
+      "pageTitle": "订单详情",
+      "widget": "BuyerOrder",
+      "actions": "OrderActions",
+      "modal": true,
+      "dark": true,
+      "data": {
+        "ready": true,
+        "loading": false,
+        "initialLoading": false,
+        "error": "",
+        "buyerError": "",
+        "buyerBusy": false,
+        "message": "",
+        "more": false,
+        "loadingMore": false,
+        "authorized": true,
+        "accountName": "林间",
+        "accountAvatar": "https://preview.example/lin.svg",
+        "loginError": "",
+        "externalError": "",
+        "externalBusy": false,
+        "restockError": "",
+        "restockAvailable": false,
+        "commentsError": "",
+        "commentsMessage": "",
+        "commentsMore": false,
+        "commentsLoading": false,
+        "commentsInitialLoading": false,
+        "commentStatsReady": false,
+        "comments": [],
+        "rules": [],
+        "canComment": true,
+        "commentStats": [],
+        "reminderPrompt": false,
+        "loggingIn": false,
+        "state": "已完成",
+        "statusNote": "商品已交付，可随时查看发货内容。",
+        "orderImage": "https://preview.example/toolkit.svg",
+        "orderTitle": "开发者工具箱 · 年度版",
+        "fields": [
+          {
+            "label": "数量",
+            "value": "1 件"
+          },
+          {
+            "label": "商品小计",
+            "value": "12.50 LDC"
+          },
+          {
+            "label": "优惠抵扣",
+            "value": "−2.00 LDC"
+          },
+          {
+            "label": "实付金额",
+            "value": "10.50 LDC"
+          }
+        ],
+        "hasDelivery": true,
+        "deliveryAction": "查看",
+        "deliveryText": "",
+        "usage": "",
+        "delivery": "自动发货",
+        "orderNo": "LS202612010028",
+        "tradeNo": "",
+        "times": [
+          {
+            "label": "创建时间",
+            "value": "12-01 10:24"
+          },
+          {
+            "label": "付款时间",
+            "value": "12-01 10:25"
+          }
+        ],
+        "orderEvents": [
+          {
+            "title": "自动交付完成",
+            "time": "12-01 10:25",
+            "message": ""
+          },
+          {
+            "title": "付款成功",
+            "time": "12-01 10:25",
+            "message": ""
+          }
+        ],
+        "paymentNote": "",
+        "canPay": false,
+        "canCancel": false,
+        "canCheck": false,
+        "canRepurchase": true
+      },
+      "visible": [
+        "已完成",
+        "发货内容",
+        "重新兑换"
+      ]
+    },
+    {
+      "plugin": "activity-feed",
+      "name": "feed",
+      "headline": "关注的人，动态不错过",
+      "caption": "按成员和类型筛选，直接打开原生话题。",
+      "pageTitle": "动态订阅",
+      "widget": "Feed",
+      "actions": "FeedActions",
+      "data": {
+        "title": "3 位订阅 · 3 条未读",
+        "hasUsers": true,
+        "more": true,
+        "manual": false,
+        "people": [
+          {
+            "name": "",
+            "label": "全部",
+            "count": 3,
+            "selected": true,
+            "avatar": ""
+          },
+          {
+            "name": "林间",
+            "label": "林间",
+            "count": 2,
+            "selected": false,
+            "avatar": "https://preview.example/lin.svg"
+          },
+          {
+            "name": "mori",
+            "label": "mori",
+            "count": 1,
+            "selected": false,
+            "avatar": "https://preview.example/mori.svg"
+          },
+          {
+            "name": "小禾",
+            "label": "小禾",
+            "count": 0,
+            "selected": false,
+            "avatar": "https://preview.example/he.svg"
+          }
+        ],
+        "types": [
+          {
+            "id": "全部",
+            "label": "全部",
+            "selected": true
+          },
+          {
+            "id": "发帖",
+            "label": "发帖",
+            "selected": false
+          },
+          {
+            "id": "回复",
+            "label": "回复",
+            "selected": false
+          },
+          {
+            "id": "赞",
+            "label": "赞",
+            "selected": false
+          }
+        ],
+        "hasUnread": true,
+        "unreadOnly": false,
+        "needsActivity": false,
+        "error": "",
+        "scheduleError": "",
+        "historyError": "",
+        "progress": "",
+        "reminderPrompt": false,
+        "items": [
+          {
+            "name": "林间",
+            "avatar": "https://preview.example/lin.svg",
+            "title": "把喜欢的文章，留给慢慢读的时间",
+            "summary": "整理了一份离线阅读清单，也分享了几种标注和归档的方法。",
+            "meta": "林间 · 发帖",
+            "time": {
+              "minutesAgo": 4
+            },
+            "id": "1",
+            "unread": true
+          },
+          {
+            "name": "mori",
+            "avatar": "https://preview.example/mori.svg",
+            "title": "这周发现的三个开源小工具",
+            "summary": "一个管理书签，一个整理照片，还有一个帮我找回了专注。",
+            "meta": "mori · 回复",
+            "time": {
+              "minutesAgo": 18
+            },
+            "id": "2",
+            "unread": true
+          },
+          {
+            "name": "小禾",
+            "avatar": "https://preview.example/he.svg",
+            "title": "周末一起聊聊本地优先的应用",
+            "summary": "不依赖网络，也能安心记录。欢迎带上你正在用的工具。",
+            "meta": "小禾 · 发帖",
+            "time": {
+              "minutesAgo": 46
+            },
+            "id": "3",
+            "unread": false
+          },
+          {
+            "name": "林间",
+            "avatar": "https://preview.example/lin.svg",
+            "title": "我的桌面减法：从一张清单开始",
+            "summary": "少一点打扰，多一点认真做事的时间。",
+            "meta": "林间 · 发帖",
+            "time": {
+              "minutesAgo": 80
+            },
+            "id": "4",
+            "unread": true
+          },
+          {
+            "name": "mori",
+            "avatar": "https://preview.example/mori.svg",
+            "title": "记录是为了更轻松地生活",
+            "summary": "用简单的方法，把计划和想法放到合适的位置。",
+            "meta": "mori · 回复",
+            "time": {
+              "minutesAgo": 120
+            },
+            "id": "5",
+            "unread": false
+          }
+        ]
+      },
+      "visible": [
+        "把喜欢的文章，留给慢慢读的时间",
+        "这周发现的三个开源小工具"
+      ]
+    },
+    {
+      "plugin": "activity-feed",
+      "name": "reminders",
+      "headline": "按自己的节奏接收动态",
+      "caption": "后台刷新与通知，分别由你决定。",
+      "pageTitle": "订阅管理",
+      "widget": "Settings",
+      "dark": true,
+      "data": {
+        "error": "",
+        "scheduleError": "",
+        "historyError": "",
+        "progress": "",
+        "enabled": true,
+        "background": true,
+        "notify": true,
+        "notificationBlocked": false,
+        "notificationUnknown": false,
+        "pace": [
+          {
+            "n": 15,
+            "label": "每 15 分钟",
+            "selected": true
+          },
+          {
+            "n": 30,
+            "label": "每 30 分钟",
+            "selected": false
+          },
+          {
+            "n": 60,
+            "label": "每小时",
+            "selected": false
+          }
+        ],
+        "users": [
+          {
+            "id": 1,
+            "name": "林间",
+            "avatar": "https://preview.example/lin.svg"
+          },
+          {
+            "id": 2,
+            "name": "mori",
+            "avatar": "https://preview.example/mori.svg"
+          },
+          {
+            "id": 3,
+            "name": "小禾",
+            "avatar": "https://preview.example/he.svg"
+          }
+        ]
+      },
+      "visible": [
+        "自动更新",
+        "后台刷新",
+        "新动态通知"
+      ]
+    },
+    {
+      "plugin": "quick-notes",
+      "name": "note-light",
+      "headline": "随手记下，不打断思路",
+      "caption": "在服务卡片里，写下待办和一闪而过的灵感。",
+      "card": true,
+      "data": {
+        "note": "周末的小计划\n\n读完那篇关于本地优先的文章\n整理书签，留下真正想回看的内容\n出门走走，顺便买一束花",
+        "count": "49 字",
+        "status": "已自动保存",
+        "failed": false,
+        "hasNote": true,
+        "confirming": false
+      },
+      "footnote": "保存在当前设备 · 自动保存 · 随时复制",
+      "visible": [
+        "随手记",
+        "已自动保存",
+        "周末的小计划\n\n读完那篇关于本地优先的文章\n整理书签，留下真正想回看的内容\n出门走走，顺便买一束花"
+      ]
+    },
+    {
+      "plugin": "quick-notes",
+      "name": "note-dark",
+      "headline": "夜深了，留住一个想法",
+      "caption": "跟随应用明暗主题，文字始终清晰。",
+      "card": true,
+      "dark": true,
+      "data": {
+        "note": "给明天的自己\n\n留一点时间做喜欢的事。\n把灵感记下来，其余的交给明天。",
+        "count": "35 字",
+        "status": "已自动保存",
+        "failed": false,
+        "hasNote": true,
+        "confirming": false
+      },
+      "footnote": "无需网络权限，内容留在当前设备",
+      "visible": [
+        "随手记",
+        "已自动保存"
+      ]
+    }
+  ]
+}
