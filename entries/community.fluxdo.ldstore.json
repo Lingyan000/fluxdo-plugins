@@ -1,14 +1,14 @@
 {
   "id": "community.fluxdo.ldstore",
   "name": "LD士多",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 2,
   "author": "FluxDO 社区",
   "summary": "原生商城、订单、LDC 支付、评论与消息，支持补货提醒和求购洽谈。",
   "description": "浏览与搜索商品，查看商品详情、评论及卖家信息；确认士多协议并授权登录，通过原生 LDC 收银台主动确认付款。管理订单、交付、优惠券、收藏、售后和举报，使用已有求购会话。补货订阅可按需开启通知与后台检查。需要配套的新宿主，预览为模拟数据。",
   "repository": "https://github.com/Lingyan000/fluxdo-plugins",
-  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/ld-store-v1.0.0/ld-store-v1.0.0.fluxplugin",
-  "sha256": "3f42d4e3470d77ceebf18ebfb4e0913ea8de9784a92fc34bf8a7243a8e6157ad",
+  "packageUrl": "https://github.com/Lingyan000/fluxdo-plugins/releases/download/ld-store-v1.0.1/ld-store-v1.0.1.fluxplugin",
+  "sha256": "66ce0601299eb28c4af2b2e1645bb61c3b60c7c029ca41db54566df192089b9e",
   "icon": "storefront",
   "categories": [
     "购物"
@@ -18,7 +18,7 @@
     "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/ld-store/previews/product.png",
     "https://raw.githubusercontent.com/Lingyan000/fluxdo-plugins/c393c1ebdebe5848741588cd14d39817b549219f/plugins/ld-store/previews/order.png"
   ],
-  "changelog": "1.0.0 首次正式发行。需要配套的新宿主；已有开发版请从原市场详情的更多菜单审阅切换或重新安装，保留兼容数据与权限。自动更新不降版。",
+  "changelog": "修复登录士多时卡在「Connect 授权」的问题。更新时请确认新增的 api1.ldcstore.com 网络访问和登录回调权限。",
   "requiredFeatures": [
     "confirmationDialog",
     "virtualGrid",
@@ -54,19 +54,19 @@
       "name": "LD Store",
       "summary": "Browse products, sign in, confirm orders, pay with LDC and view delivery details.",
       "description": "Browse products, sign in, confirm orders, pay with LDC and view delivery details.",
-      "changelog": "First stable release. Requires the matching host capabilities. For an existing development version, use the original market detail menu to review a version switch or reinstall and keep compatible data and permissions. Automatic updates do not downgrade."
+      "changelog": "Fixed a sign-in failure at the Connect authorization step. When updating, review the new network access and sign-in callback permissions for api1.ldcstore.com."
     },
     "zh_TW": {
       "name": "LD士多",
       "summary": "瀏覽與搜尋商品，原生登入、確認訂單、使用 LDC 支付並檢視交付內容。",
       "description": "瀏覽與搜尋商品，原生登入、確認訂單、使用 LDC 支付並檢視交付內容。",
-      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留相容資料與權限。自動更新不降版。"
+      "changelog": "修正登入士多時卡在「Connect 授權」的問題。更新時請確認新增的 api1.ldcstore.com 網路存取與登入回呼權限。"
     },
     "zh_HK": {
       "name": "LD士多",
       "summary": "瀏覽與搜索商品，原生登錄、確認訂單、使用 LDC 支付並查看交付內容。",
       "description": "瀏覽與搜索商品，原生登錄、確認訂單、使用 LDC 支付並查看交付內容。",
-      "changelog": "1.0.0 首次正式發行。需要配套的新宿主；已有開發版請從原市場詳情的更多選單審閱切換或重新安裝，保留兼容資料與權限。自動更新不降版。"
+      "changelog": "修正登入士多時卡在「Connect 授權」的問題。更新時請確認新增的 api1.ldcstore.com 網絡存取及登入回調權限。"
     }
   },
   "channel": "stable",
@@ -85,6 +85,7 @@
     ],
     "networkHosts": [
       "api.ldspro.qzz.io",
+      "api1.ldcstore.com",
       "api1.ldspro.qzz.io",
       "api2.ldspro.qzz.io",
       "ldcstore.com"
