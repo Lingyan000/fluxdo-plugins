@@ -217,6 +217,14 @@ test('服务卡片取数有明确加载状态，刷新失败保留上次统计',
   failed=true;await t.handlers.get('card.refresh')(ctx);
   assert.equal(data.overviewLoading,false);assert.equal(data.stats[0].value,'3');assert.ok(data.overviewError);
 });
+test('士多允许 Connect 返回的新版回调地址，并可请求每个已声明的回调域名',()=>{
+  const {permissions}=JSON.parse(readFileSync(new URL('../plugins/ld-store/plugin.json',import.meta.url),'utf8'));
+  assert.ok(permissions.connect.includes('https://api1.ldcstore.com/api/auth/callback'));
+  for(const callback of permissions.connect){
+    const {hostname}=new URL(callback);
+    assert.ok(permissions.network.includes(hostname),`回调域名 ${hostname} 缺少网络权限`);
+  }
+});
 test('Connect 取消后不访问回调、不交换令牌',async()=>{
   const t=setup({respond:()=>({state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'})});
   const data={};await t.handlers.get('login')({api:t.api,setData:(k,v)=>data[k]=v});

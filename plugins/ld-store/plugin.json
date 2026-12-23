@@ -3,7 +3,7 @@
   "apiVersion": 2,
   "id": "community.fluxdo.ldstore",
   "name": "LD士多",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "FluxDO 社区",
   "description": "浏览与搜索商品，原生登录、确认订单、使用 LDC 支付并查看交付内容。",
   "homepage": "https://ldcstore.com/",
@@ -16,6 +16,7 @@
       "api2.ldspro.qzz.io",
       "api1.ldspro.qzz.io",
       "api.ldspro.qzz.io",
+      "api1.ldcstore.com",
       "ldcstore.com"
     ],
     "publicImages": true,
@@ -23,7 +24,8 @@
     "connect": [
       "https://api.ldspro.qzz.io/api/auth/callback",
       "https://api1.ldspro.qzz.io/api/auth/callback",
-      "https://api2.ldspro.qzz.io/api/auth/callback"
+      "https://api2.ldspro.qzz.io/api/auth/callback",
+      "https://api1.ldcstore.com/api/auth/callback"
     ],
     "credentials": {
       "account": {
