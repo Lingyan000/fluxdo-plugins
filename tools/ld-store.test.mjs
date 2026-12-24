@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 const script=readFileSync(new URL('../plugins/ld-store/main.js',import.meta.url),'utf8');
+const authOrigin='https://api1.ldcstore.com';
+const shopOrigin='https://api2.ldcstore.com';
+const callback=authOrigin+'/api/auth/callback';
+function loginInit(){
+  const params=new URLSearchParams({redirect_uri:callback,state:'s'});
+  return {state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?'+params};
+}
 const storefront=JSON.parse(readFileSync(new URL('./fixtures/ld-store-public.json',import.meta.url),'utf8'));
 const campaign={id:'c1',name:'测试券',discountType:'fixed_amount',fixedAmount:2,minSpend:5,scopeType:'product',productId:'p1',sellerUsername:'seller',claimable:true};
 function setup({authorized=true,claims=null,consent=true,respond=()=>({}),timers=false,streams=false,locale='zh'}={}) {
@@ -217,18 +225,46 @@ test('服务卡片取数有明确加载状态，刷新失败保留上次统计',
   failed=true;await t.handlers.get('card.refresh')(ctx);
   assert.equal(data.overviewLoading,false);assert.equal(data.stats[0].value,'3');assert.ok(data.overviewError);
 });
-test('士多允许 Connect 返回的新版回调地址，并可请求每个已声明的回调域名',()=>{
+test('士多仅向新商城域名发送账号凭证，Connect 只接受登录服务回调',()=>{
   const {permissions}=JSON.parse(readFileSync(new URL('../plugins/ld-store/plugin.json',import.meta.url),'utf8'));
-  assert.ok(permissions.connect.includes('https://api1.ldcstore.com/api/auth/callback'));
-  for(const callback of permissions.connect){
-    const {hostname}=new URL(callback);
-    assert.ok(permissions.network.includes(hostname),`回调域名 ${hostname} 缺少网络权限`);
-  }
+  assert.deepEqual(permissions.connect,[callback]);
+  assert.deepEqual(permissions.network.sort(),[new URL(authOrigin).hostname,new URL(shopOrigin).hostname,'ldcstore.com'].sort());
+  assert.deepEqual(permissions.credentials.account.requests,[
+    {origin:shopOrigin,pathPrefix:'/api/shop',methods:['GET','POST']},
+    {origin:shopOrigin,pathPrefix:'/api/shop/products',methods:['DELETE']},
+    {origin:shopOrigin,pathPrefix:'/api/shop/comments',methods:['DELETE']},
+  ]);
 });
 test('Connect 取消后不访问回调、不交换令牌',async()=>{
-  const t=setup({respond:()=>({state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'})});
+  const t=setup({respond:loginInit});
   const data={};await t.handlers.get('login')({api:t.api,setData:(k,v)=>data[k]=v});
-  assert.equal(t.calls.length,1);assert.equal(t.calls[0].url.pathname,'/api/auth/init');assert.equal(data.loginError,'');
+  assert.equal(t.calls.length,1);assert.equal(t.calls[0].url.origin,authOrigin);
+  assert.equal(t.calls[0].url.pathname,'/api/auth/init');assert.equal(data.loginError,'');
+});
+test('迁移商城域名后仍按原提交号找回旧订单，只向新商城查询',async()=>{
+  const hash=text=>createHash('sha256').update(text).digest('hex');
+  const oldApi='https://api2.ldspro.qzz.io/api/shop';
+  const key='v1:'+hash(JSON.stringify([oldApi+'/orders',oldApi+'/order-submissions','linux.do:42','LDC']));
+  const pending={token:'ord_'+'a'.repeat(32),productId:'p1',quantity:1,expectedAmount:5,state:'pending'};
+  const legacy=()=>({legacyApi1Records:{[key]:JSON.stringify(pending)}});
+  const t=setup({respond:r=>r.url.pathname.endsWith('/products/p1')?{product:{id:'p1',stock:0}}:{exists:false}});
+  t.api.crypto.sha256=async text=>hash(text);
+  const migrated=await t.handlers.get('storage.partition')({api:t.api},{accountId:42,legacy:legacy(),account:{}});
+  assert.equal(migrated.account['submission:42'].token,pending.token);
+  assert.equal(migrated.legacy.legacyApi1Records,undefined);
+  const saved=legacy();
+  Object.assign(t.api.storage,{
+    get:async k=>saved[k],
+    setMany:async values=>Object.assign(saved,values),
+    set:async(k,v)=>{saved[k]=v;},
+  });
+  const page=await t.page('review',{id:'p1'});
+  assert.equal(page.data.orderState,'pending');
+  assert.equal(saved['submission:42'].token,pending.token);
+  await t.fire(page,'lookupSubmission');
+  assert.equal(page.data.orderState,'missing');
+  assert.equal(t.calls.at(-1).url.href,shopOrigin+'/api/shop/order-submissions/'+pending.token);
+  assert.ok(t.calls.every(r=>r.method==='GET' && r.url.origin===shopOrigin));
 });
 test('收藏分页去重，搜索重置页码',async()=>{
   const t=setup({respond:r=>({products:[{id:r.url.searchParams.get('page')==='1'?'p1':'p2',name:'商品',stock:-1,price:2}],pagination:{totalPages:2}})});
@@ -465,6 +501,7 @@ test('消息页共用一条订阅，隐藏交接，关闭取消，不写已读',
   const a=await t.page('messages');await flush();
   const b=await t.page('messages');await flush();
   assert.equal(t.streamCalls.filter(c=>c.open).length,1);
+  assert.equal(t.streamCalls[0].open.url,shopOrigin+'/api/shop/notifications/stream');
   await t.fire(a,'page.hide');await flush();
   assert.equal(t.streamCalls.filter(c=>c.open).length,2);
   await t.fire(b,'surface.close');await flush();
@@ -582,7 +619,7 @@ test('支付成功仅核对当前订单并更新已有订单行，返回商品�
 test('我的士多读取服务账号头像模板，经公开图片代理加载，匿名时不查账号',async()=>{
  const t=setup({respond:r=>r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42,name:'展示名',avatar_template:'/user_avatar/linux.do/tester/{size}/123.png'}}:{}});
  const p=await t.page('account');assert.equal(p.data.accountName,'展示名');
- assert.match(p.data.accountAvatar,/^https:\/\/api2.ldspro.qzz.io\/api\/shop\/avatar-proxy\?url=/);
+ assert.ok(p.data.accountAvatar.startsWith(shopOrigin+'/api/shop/avatar-proxy?url='));
  assert.match(decodeURIComponent(p.data.accountAvatar),/\/128\/123.png$/);
  const guest=setup({authorized:false,respond:()=>({})}),g=await guest.page('account');
  assert.equal(g.data.accountAvatar,'');assert.equal(guest.calls.some(r=>r.url.pathname.endsWith('/auth/verify')),false);
@@ -674,12 +711,15 @@ test('游客商城不请求头像，仍可点击进入我的士多',async()=>{
 test('商城已打开时完成登录立即显示头像，退出后的迟到验证不能恢复头像',async()=>{
  let held=false,release;
  const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?
-  {state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'}:
+  loginInit():
   r.url.pathname.endsWith('/auth/verify') ? held ? new Promise(resolve=>release=resolve) : {authenticated:true,user:{id:42}} : {products:[],categories:[],pagination:{}}});
  const p=await t.page('market');await flush();
  t.api.connect.authorize=async()=> 'https://ldcstore.com/auth/callback#ldsp_oauth='+Buffer.from(JSON.stringify({s:'s',exp:1,c:'x'.repeat(43)})).toString('base64url');
- t.api.credentials.capture=async()=>{t.setAuthorized(true);return {claims:{...restoredClaims,exp:Math.floor(Date.now()/1000)+3600}};};
+ let exchange;
+ t.api.credentials.capture=async(_name,request)=>{exchange=request;t.setAuthorized(true);return {claims:{...restoredClaims,exp:Math.floor(Date.now()/1000)+3600}};};
  const a=await t.page('account');await t.fire(a,'login');
+ assert.equal(exchange.url,shopOrigin+'/api/shop/auth/exchange');
+ assert.equal(t.calls.find(r=>r.url.pathname.endsWith('/auth/verify')).url.origin,shopOrigin);
  assert.equal(p.data.authorized,true);assert.ok(p.data.accountAvatar);
  held=true;const refresh=t.fire(a,'overviewRefresh');await flush();assert.ok(release);
  await t.fire(a,'signOut');release({authenticated:true,user:{id:42}});await refresh;
@@ -872,7 +912,7 @@ test('宿主收回证据句柄后停止上传操作，失效句柄不再次提�
 test('商品主入口登录防连点，完成只刷新资格而不建单或支付',async()=>{
  let release;let entered=0;
  const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?
-  {state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'}:
+  loginInit():
   r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42}}:
   r.url.pathname.endsWith('/products/p1')?{product:{id:'p1',name:'商品',price:10,stock:4,purchaseTrustLevel:1}}:{}});
  const p=await t.page('product',{id:'p1'});
@@ -892,7 +932,7 @@ test('商品初始底栏错误字段明确为空，补货成功不自动授权�
   await t.fire(p,'restockReminderLater');assert.equal(p.data.reminderPrompt,false);assert.equal(p.data.restockSubscribed,true);
 });
 test('登录成功同步隐藏卡片身份，返回只取一次统计，普通恢复保留已有内容',async()=>{
-  const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?{state:'s',auth_url:'https://connect.linux.do/oauth2/authorize?redirect_uri=https%3A%2F%2Fapi.ldspro.qzz.io%2Fapi%2Fauth%2Fcallback&state=s'}:r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42}}:{products:[],categories:[],pagination:{}}});
+  const t=setup({authorized:false,claims:restoredClaims,respond:r=>r.url.pathname.endsWith('/auth/init')?loginInit():r.url.pathname.endsWith('/auth/verify')?{authenticated:true,user:{id:42}}:{products:[],categories:[],pagination:{}}});
   const data={},ctx={surface:'card',kind:'card',page:null,params:{},api:t.api,setData:(k,v)=>data[k]=v};
   await t.handlers.get('card.load')(ctx);await t.handlers.get('card.hide')(ctx);
   t.api.connect.authorize=async()=> 'https://ldcstore.com/auth/callback#ldsp_oauth='+Buffer.from(JSON.stringify({s:'s',exp:1,c:'x'.repeat(43)})).toString('base64url');

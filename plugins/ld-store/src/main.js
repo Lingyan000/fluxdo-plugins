@@ -1,5 +1,5 @@
 // 每个页面独立保存筛选和分页，晚到的请求不能覆盖新筛选的结果。
-const api = 'https://api2.ldspro.qzz.io/api/shop';
+const api = 'https://api2.ldcstore.com/api/shop';
 const publicQueries = fluxdoData.createQueryClient({maxEntries:32,maxBytes:262144});
 const accountQueries = fluxdoData.createQueryClient({maxEntries:32,maxBytes:1048576});
 // 士多协议由插件实现，宿主提供网络、凭证、Connect 与收银台。
@@ -119,7 +119,7 @@ const ldStore = (() => {
       })) return false;
       const pkce = await client.crypto.pkce();
       const initial = await jsonRequest(client,
-        'https://api1.ldspro.qzz.io/api/auth/init?' + params({
+        'https://api1.ldcstore.com/api/auth/init?' + params({
           site:'linux.do', return_url:callback, code_challenge:pkce.challenge,
         }), {headers:{Accept:'application/json', Origin:site}});
       if (typeof initial.state !== 'string' || !initial.state || typeof initial.auth_url !== 'string') {
@@ -220,6 +220,14 @@ const ldStore = (() => {
     return saved;
   }
 
+  // API 1 用当时的完整地址计算本地提交记录键。仅用于读取旧记录，不向旧域名发请求。
+  async function legacySubmissionScope(client, accountId) {
+    const oldApi = 'https://api2.ldspro.qzz.io/api/shop';
+    return 'v1:' + await client.crypto.sha256(JSON.stringify([
+      oldApi + '/orders', oldApi + '/order-submissions', 'linux.do:' + accountId, 'LDC',
+    ]));
+  }
+
   fluxdo.on('storage.partition', async (ctx, {accountId, legacy, account:own}) => {
     const key = 'submission:' + accountId;
     const records = {}, imported = {};
@@ -259,9 +267,7 @@ const ldStore = (() => {
       delete source.legacyApi1Records;
       delete source.legacyApi1Imported;
     }
-    const scope = 'v1:' + await ctx.api.crypto.sha256(JSON.stringify([
-      api + '/orders', api + '/order-submissions', 'linux.do:' + accountId, 'LDC',
-    ]));
+    const scope = await legacySubmissionScope(ctx.api, accountId);
     if (Object.prototype.hasOwnProperty.call(records, scope)) {
       try { restore(JSON.parse(records[scope])); } catch (_) { throw Error('checkout_record_invalid'); }
       delete records[scope];
@@ -278,9 +284,7 @@ const ldStore = (() => {
     if (saved != null) return validateRecord(saved);
     const legacy = await fluxdo.storage.get('legacyApi1Records');
     if (!legacy || typeof legacy !== 'object') return null;
-    const scope = 'v1:' + await fluxdo.crypto.sha256(JSON.stringify([
-      api + '/orders', api + '/order-submissions', 'linux.do:' + account, 'LDC',
-    ]));
+    const scope = await legacySubmissionScope(fluxdo, account);
     if (!Object.prototype.hasOwnProperty.call(legacy, scope)) return null;
     let restored;
     try { restored = validateRecord(JSON.parse(legacy[scope])); }
